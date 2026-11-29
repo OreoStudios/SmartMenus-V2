@@ -1,9 +1,12 @@
 # SmartMenus
 
+[![Build and release](https://github.com/OreoStudios/SmartMenus-V2/actions/workflows/build-release.yml/badge.svg)](https://github.com/OreoStudios/SmartMenus-V2/actions/workflows/build-release.yml) [![GitHub Releases](https://img.shields.io/github/v/release/OreoStudios/SmartMenus-V2?include_prereleases)](https://github.com/OreoStudios/SmartMenus-V2/releases)
+
 A powerful, fully-featured GUI plugin for Paper 1.21+ servers. Build complex interactive menus entirely through YAML configuration — no coding required.
 
 ## Features
 
+- **Native Paper dialogs** — configure multi-action and confirmation dialogs with text, item previews, form inputs and existing actions/conditions (Paper 1.21.8 target)
 - **Chest GUIs** — 1–6 row chest inventories with fully configurable items
 - **Full-screen GUIs** — take over the player's inventory for up to 90 interactive slots
 - **Conditions** — show/hide items based on permission, money, placeholder values, world, region, weather, XP, items, and more
@@ -48,7 +51,7 @@ A powerful, fully-featured GUI plugin for Paper 1.21+ servers. Build complex int
 
 ## Installation
 
-1. Drop `SmartMenus.jar` into your `plugins/` folder
+1. Download the shaded `SmartMenus-VERSION.jar` from [GitHub Releases](https://github.com/OreoStudios/SmartMenus-V2/releases) and drop it into your `plugins/` folder
 2. Start or restart your server
 3. Edit GUIs in `plugins/SmartMenus/guis/`
 4. Run `/smartmenus reload`
@@ -121,6 +124,57 @@ vip_button:
     material: GRAY_STAINED_GLASS_PANE
     name: "&7VIP Required"
 ```
+
+## Native Paper Dialogs (3.7)
+
+SmartMenus now supports `type: DIALOG` alongside inventory GUIs, using Minecraft's native Paper dialog API rather than chest slots. Try `/dialogdemo` or `/smartmenus open dialog_demo`.
+
+- Layouts: `MULTI_ACTION` (1–10 columns) and `CONFIRMATION` (exactly two buttons).
+- Text and item bodies; titles, labels, external titles and escape-close settings.
+- Inputs: `TEXT`, `MULTILINE_TEXT`, `BOOLEAN`, `SINGLE_OPTION` and `NUMBER_RANGE`.
+- Existing action and condition maps, MiniMessage, legacy formatting and PlaceholderAPI.
+- Navigation with `OPEN_GUI` and `BACK`; submitted inputs exposed as `%key%` to actions.
+- Server-side open requirements, action conditions, type/range/length/choice validation and single-use response callbacks.
+
+Place a YAML menu under `plugins/SmartMenus/guis/`:
+
+```yaml
+guis:
+  preferences:
+    type: DIALOG
+    title: "<gold>Preferences"
+    commands: [preferences]
+    dialog:
+      type: MULTI_ACTION
+      columns: 2
+      close-on-escape: true
+      body:
+        - type: TEXT
+          text: "<gray>Select your preferences."
+      inputs:
+        rank:
+          type: SINGLE_OPTION
+          label: "Rank"
+          options: [VIP, MVP, LEGEND]
+        confirm:
+          type: BOOLEAN
+          label: "Confirm"
+          default: false
+      buttons:
+        submit:
+          label: "<green>Submit"
+          actions:
+            - type: PLAYER_MESSAGE
+              message: "&aSelected %rank%. Confirmed: %confirm%"
+        back:
+          label: "<red>Back"
+          actions:
+            - type: BACK
+```
+
+See the [native dialog documentation](docs/native-dialogs.md), [complete bundled demo](src/main/resources/guis/dialog_demo/dialog_demo.yml) and [PR #2](https://github.com/OreoStudios/SmartMenus-V2/pull/2).
+
+**Compatibility:** Paper 1.21.8 is the compile target; Java clients need native dialog support. Bedrock translation depends on the installed Geyser version. Live Paper/Geyser testing is not yet verified. Inventory slots, animations, inventory lifecycle hooks and the in-game inventory editor do not apply to dialogs. Escape is not a submission event. Never pass unrestricted user text into privileged console commands.
 
 ## GUI Animations
 
@@ -264,13 +318,17 @@ that need to distinguish the two.
 
 ## Requirements
 
-- Paper 1.21.4+
 - Java 21+
+- Paper 1.21.8 is the API compilation target; native dialogs require compatible server/client versions.
+- Folia support is declared in plugin metadata; live dialog compatibility still needs validation.
 
 ## Building
 
 ```bash
-mvn clean package
+mvn -B clean verify
 ```
 
 Output: `target/SmartMenus-VERSION.jar`
+
+
+GitHub Actions runs the Maven tests and verifies the shaded plugin JAR on pushes and pull requests. Successful builds upload a downloadable Actions artifact. On a successful main-branch build with a new Maven version (or matching version tag), the workflow publishes the JAR and SHA-256 checksum as a GitHub prerelease. Existing releases are never overwritten. Bump the Maven version for a new release; plugin metadata is populated from it at build time.

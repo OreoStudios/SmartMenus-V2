@@ -1,0 +1,98 @@
+name: Build and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build and run tests
+        run: mvn -B -ntp clean verify
+      - name: Verify shaded plugin and checksum
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(mvn -B -q -ntp help:evaluate -Dexpression=project.version -DforceStdout -Dstyle.color=never | sed -E 's/\x1B\[[0-9;]*[mK]//g')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+          jar="target/SmartMenus-$version.jar"
+          test -s "$jar"
+          jar tf "$jar" > target/jar-contents.txt
+          grep -Fxq 'plugin.yml' target/jar-contents.txt
+          grep -Fxq 'com/oreo/SmartMenus.class' target/jar-contents.txt
+          grep -q '^com/oreo/libs/bstats/' target/jar-contents.txt
+          unzip -p "$jar" plugin.yml | grep -Fx "version: '$version'"
+          (cd target && sha256sum "SmartMenus-$version.jar" > "SmartMenus-$version.jar.sha256")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Upload plugin JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartMenus-${{ steps.package.outputs.version }}
+          path: |
+            target/SmartMenus-${{ steps.package.outputs.version }}.jar
+            target/SmartMenus-${{ steps.package.outputs.version }}.jar.sha256
+          if-no-files-found: error
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+
+  release:
+    needs: build
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ needs.build.outputs.version }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SmartMenus-${{ needs.build.outputs.version }}
+          path: dist
+      - name: Publish new version without overwriting existing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF" != "refs/tags/$tag" ]]; then
+            echo "Tag does not match Maven version $VERSION" >&2
+            exit 1
+          fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag already exists; preserving it."
+            exit 0
+          fi
+          # Refuse to attach a main-branch build to a pre-existing, potentially different tag.
+          if [[ "$GITHUB_REF" == refs/heads/main ]] && gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "Tag $tag already exists; run this workflow on that tag instead." >&2
+            exit 1
+          fi
+          (cd dist && sha256sum -c "SmartMenus-$VERSION.jar.sha256")
+          gh release create "$tag" "dist/SmartMenus-$VERSION.jar" "dist/SmartMenus-$VERSION.jar.sha256" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "SmartMenus $VERSION" \
+            --generate-notes --prerelease
