@@ -1,0 +1,15 @@
+package com.oreo.modulith.inventory.api;
+
+import com.oreo.gui.GuiDefinition;
+import com.oreo.gui.GuiOpener;
+import dev.oreo.modulith.core.ModuleApi;
+import org.bukkit.entity.Player;
+import java.util.Set;
+
+@ModuleApi("menus")
+public interface InventoryApi {
+    GuiDefinition find(String id);
+    Set<String> ids();
+    boolean open(Player viewer, GuiDefinition menu, GuiOpener.OpenOptions options, Player target);
+    void reload();
+}

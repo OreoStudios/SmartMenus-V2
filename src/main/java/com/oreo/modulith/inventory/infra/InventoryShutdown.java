@@ -1,4 +1,4 @@
-package com.oreo.modulith.inventory;
+package com.oreo.modulith.inventory.infra;
 
 import com.oreo.SmartMenus;
 import com.oreo.gui.*;

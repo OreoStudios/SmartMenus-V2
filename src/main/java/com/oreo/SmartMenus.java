@@ -12,10 +12,15 @@ import com.oreo.modulith.editor.lifecycle.EditorModule;
 import com.oreo.modulith.editor.api.EditorParameters;
 import com.oreo.modulith.core.lifecycle.CoreModule;
 import com.oreo.modulith.core.api.CoreParameters;
-import com.oreo.modulith.actions.ActionsModule;
-import com.oreo.modulith.integrations.IntegrationsModule;
-import com.oreo.modulith.inventory.InventoryModule;
-import com.oreo.modulith.inventory.InventoryParameters;
+import com.oreo.modulith.actions.lifecycle.ActionsModule;
+import com.oreo.modulith.actions.api.ActionParameters;
+import com.oreo.modulith.integrations.lifecycle.IntegrationsModule;
+import com.oreo.modulith.integrations.api.IntegrationApi;
+import com.oreo.modulith.integrations.api.IntegrationParameters;
+import com.oreo.modulith.inventory.lifecycle.InventoryModule;
+import com.oreo.modulith.inventory.api.InventoryApi;
+import com.oreo.modulith.core.api.CoreConfigurationApi;
+import com.oreo.modulith.inventory.api.InventoryParameters;
 import com.oreo.modulith.packets.api.PacketRendererApi;
 import com.oreo.modulith.packets.api.PacketParameters;
 import com.oreo.modulith.packets.lifecycle.PacketEventsModule;
@@ -70,6 +75,8 @@ public class SmartMenus extends JavaPlugin implements Listener {
 
     private PaperModulith modulith;
     private ConversionApi conversionApi;
+    private InventoryApi inventoryApi;
+    private IntegrationApi integrationApi;
     private InventoryManager inventoryManager;
     private GuiRegistry guiRegistry;
     private ItemProvider itemProvider;
@@ -103,8 +110,12 @@ public class SmartMenus extends JavaPlugin implements Listener {
                         (parameters, context) -> new AnimationsModule(parameters))
                 .functor(PaginationModule.class, new PaginationParameters(PageManager::bind),
                         (parameters, context) -> new PaginationModule(parameters))
-                .functor(ActionsModule.class, this, (plugin, context) -> new ActionsModule(plugin))
-                .functor(IntegrationsModule.class, new IntegrationsModule.Parameters(this, provider -> itemProvider = provider),
+                .functor(ActionsModule.class, new ActionParameters(this),
+                        (parameters, context) -> new ActionsModule(parameters))
+                .functor(IntegrationsModule.class, new IntegrationParameters(this, service -> {
+                            integrationApi = service;
+                            itemProvider = service == null ? null : service.items();
+                        }),
                         (parameters, context) -> new IntegrationsModule(parameters))
                 .functor(PacketEventsModule.class, new PacketParameters(this),
                         (parameters, context) -> new PacketEventsModule(parameters))
@@ -112,9 +123,11 @@ public class SmartMenus extends JavaPlugin implements Listener {
                         (parameters, context) -> new DialogsModule(parameters))
                 .functor(InventoryModule.class, new InventoryParameters(this, manager -> inventoryManager = manager,
                                 patterns -> patternRegistry = patterns, registry -> guiRegistry = registry,
-                                levels -> itemLevelManager = levels, engine -> scriptEngine = engine),
+                                levels -> itemLevelManager = levels, engine -> scriptEngine = engine,
+                                service -> inventoryApi = service),
                         (parameters, context) -> new InventoryModule(parameters,
-                                context.services().require(PacketRendererApi.class), context.services().require(ScriptingApi.class)))
+                                context.services().require(PacketRendererApi.class), context.services().require(ScriptingApi.class),
+                                context.services().require(CoreConfigurationApi.class)))
                 .functor(CommandsModule.class, new CommandsModule.Parameters(this, this::enableCommands, this::disableCommands),
                         (parameters, context) -> new CommandsModule(parameters))
                 .start();
@@ -256,8 +269,10 @@ public class SmartMenus extends JavaPlugin implements Listener {
         oreoHooked = true;
         getLogger().info("Detected OreoEssentials. Enabling Oreo hooks...");
 
-        if (itemProvider instanceof DefaultItemProvider) {
-            ((DefaultItemProvider) itemProvider).reloadHooks();
+        if (integrationApi != null) {
+            integrationApi.reloadHooks();
+        } else if (itemProvider instanceof DefaultItemProvider provider) {
+            provider.reloadHooks();
         }
 
         guiRegistry.reload();
@@ -267,6 +282,7 @@ public class SmartMenus extends JavaPlugin implements Listener {
     }
 
     public ConversionApi getConversionApi() { return conversionApi; }
+    public InventoryApi getInventoryApi() { return inventoryApi; }
 
     public InventoryManager getInventoryManager() {
         return inventoryManager;
@@ -300,8 +316,10 @@ public class SmartMenus extends JavaPlugin implements Listener {
     public void reloadGuis() {
         messageManager.reload();
 
-        if (itemProvider instanceof DefaultItemProvider) {
-            ((DefaultItemProvider) itemProvider).reloadHooks();
+        if (integrationApi != null) {
+            integrationApi.reloadHooks();
+        } else if (itemProvider instanceof DefaultItemProvider provider) {
+            provider.reloadHooks();
         }
 
         patternRegistry.reload();

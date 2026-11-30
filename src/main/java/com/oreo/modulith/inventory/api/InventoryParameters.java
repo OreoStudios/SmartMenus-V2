@@ -1,4 +1,4 @@
-package com.oreo.modulith.inventory;
+package com.oreo.modulith.inventory.api;
 
 import com.oreo.SmartMenus;
 import com.oreo.gui.GuiRegistry;
@@ -15,5 +15,6 @@ public record InventoryParameters(
         Consumer<PatternRegistry> patterns,
         Consumer<GuiRegistry> registry,
         Consumer<ItemLevelManager> levels,
-        Consumer<SmartMenusScriptEngine> scripting
+        Consumer<SmartMenusScriptEngine> scripting,
+        Consumer<InventoryApi> service
 ) {}

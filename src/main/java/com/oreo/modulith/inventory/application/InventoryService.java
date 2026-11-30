@@ -1,0 +1,24 @@
+package com.oreo.modulith.inventory.application;
+
+import com.oreo.SmartMenus;
+import com.oreo.gui.GuiDefinition;
+import com.oreo.gui.GuiOpener;
+import com.oreo.gui.GuiRegistry;
+import com.oreo.modulith.inventory.api.InventoryApi;
+import org.bukkit.entity.Player;
+import java.util.Set;
+
+public final class InventoryService implements InventoryApi {
+    private final SmartMenus plugin;
+    private final GuiRegistry registry;
+    public InventoryService(SmartMenus plugin, GuiRegistry registry) {
+        this.plugin = plugin;
+        this.registry = registry;
+    }
+    @Override public GuiDefinition find(String id) { return registry.getGui(id); }
+    @Override public Set<String> ids() { return Set.copyOf(registry.getGuiIds()); }
+    @Override public boolean open(Player viewer, GuiDefinition menu, GuiOpener.OpenOptions options, Player target) {
+        return GuiOpener.open(plugin, viewer, menu, options, target);
+    }
+    @Override public void reload() { registry.reload(); }
+}

@@ -1,6 +1,8 @@
 package com.oreo.api;
 
 import com.oreo.SmartMenus;
+import com.oreo.modulith.actions.api.ActionRegistryApi;
+import com.oreo.modulith.actions.api.ActionRegistryFactory;
 import com.oreo.action.Action;
 import com.oreo.action.ActionFactory;
 import com.oreo.condition.Condition;
@@ -16,22 +18,25 @@ import java.util.function.Function;
 
 public final class SmartMenusAPI {
 
-    private static SmartMenusAPI instance;
+    private static volatile SmartMenusAPI instance;
 
     private final SmartMenus plugin;
 
-    private final Map<String, Function<Map<String, Object>, Action>> customActions = new HashMap<>();
+    private final ActionRegistryApi registry;
 
-    private final Map<String, ConditionParser> customConditions = new HashMap<>();
-
-    private SmartMenusAPI(SmartMenus plugin) {
+    private SmartMenusAPI(SmartMenus plugin, ActionRegistryApi registry) {
         this.plugin = plugin;
+        this.registry = registry;
     }
 
     public static void init(SmartMenus plugin) {
-        instance = new SmartMenusAPI(plugin);
-        ActionFactory.setCustomRegistry(instance.customActions);
-        ConditionFactory.setCustomRegistry(instance.customConditions);
+        init(plugin, ActionRegistryFactory.create());
+    }
+
+    public static void init(SmartMenus plugin, ActionRegistryApi registry) {
+        instance = new SmartMenusAPI(plugin, registry);
+        ActionFactory.setCustomRegistry(registry.actionFactories());
+        ConditionFactory.setCustomRegistry(registry.conditionFactories());
     }
 
     /** Release the custom action/condition registry when its owning module stops. */
@@ -39,6 +44,7 @@ public final class SmartMenusAPI {
         if (instance == null || instance.plugin != plugin) return;
         ActionFactory.setCustomRegistry(null);
         ConditionFactory.setCustomRegistry(null);
+        instance.registry.clear();
         instance = null;
     }
 
@@ -53,15 +59,20 @@ public final class SmartMenusAPI {
         return instance;
     }
 
+    private GuiDefinition findGui(String guiId) {
+        var menus = plugin.getInventoryApi();
+        return menus != null ? menus.find(guiId) : plugin.getGuiRegistry().getGui(guiId);
+    }
+
     public boolean openGui(Player player, String guiId) {
-        GuiDefinition def = plugin.getGuiRegistry().getGui(guiId);
+        GuiDefinition def = findGui(guiId);
         if (def == null) return false;
         return com.oreo.gui.GuiOpener.open(plugin, player, def,
                 com.oreo.gui.GuiOpener.OpenOptions.unchecked());
     }
 
     public boolean openGui(Player player, String guiId, Map<String, String> args) {
-        GuiDefinition def = plugin.getGuiRegistry().getGui(guiId);
+        GuiDefinition def = findGui(guiId);
         if (def == null) return false;
         com.oreo.gui.ArgManager.store(player.getUniqueId(), args);
         return com.oreo.gui.GuiOpener.open(plugin, player, def,
@@ -78,22 +89,23 @@ public final class SmartMenusAPI {
      * @return {@code false} if the GUI id is unknown
      */
     public boolean openGuiFor(Player viewer, String guiId, Player target) {
-        GuiDefinition def = plugin.getGuiRegistry().getGui(guiId);
+        GuiDefinition def = findGui(guiId);
         if (def == null) return false;
         return com.oreo.gui.GuiOpener.open(plugin, viewer, def,
                 com.oreo.gui.GuiOpener.OpenOptions.unchecked(), target);
     }
 
     public boolean isGuiLoaded(String guiId) {
-        return plugin.getGuiRegistry().getGui(guiId) != null;
+        return findGui(guiId) != null;
     }
 
     public GuiDefinition getGui(String guiId) {
-        return plugin.getGuiRegistry().getGui(guiId);
+        return findGui(guiId);
     }
 
     public Set<String> getGuiIds() {
-        return Collections.unmodifiableSet(plugin.getGuiRegistry().getGuiIds());
+        var menus = plugin.getInventoryApi();
+        return menus != null ? menus.ids() : Collections.unmodifiableSet(plugin.getGuiRegistry().getGuiIds());
     }
 
     public void reloadGuis() {
@@ -109,23 +121,21 @@ public final class SmartMenusAPI {
     }
 
     public void registerAction(String type, Function<Map<String, Object>, Action> factory) {
-        String key = type.toUpperCase();
-        customActions.put(key, factory);
+        String key = registry.registerAction(type, factory);
         plugin.getLogger().info("[SmartMenus API] Registered custom action type: " + key);
     }
 
     public void unregisterAction(String type) {
-        customActions.remove(type.toUpperCase());
+        registry.unregisterAction(type);
     }
 
     public void registerCondition(String type, ConditionParser factory) {
-        String key = type.toUpperCase();
-        customConditions.put(key, factory);
+        String key = registry.registerCondition(type, factory);
         plugin.getLogger().info("[SmartMenus API] Registered custom condition type: " + key);
     }
 
     public void unregisterCondition(String type) {
-        customConditions.remove(type.toUpperCase());
+        registry.unregisterCondition(type);
     }
 
     @FunctionalInterface

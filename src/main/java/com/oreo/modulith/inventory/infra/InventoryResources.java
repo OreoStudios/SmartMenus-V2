@@ -1,6 +1,10 @@
-package com.oreo.modulith.inventory;
+package com.oreo.modulith.inventory.infra;
 
 import com.oreo.gui.GuiRegistry;
+import com.oreo.modulith.inventory.api.InventoryParameters;
+import com.oreo.modulith.core.api.CoreConfigurationApi;
+import com.oreo.modulith.inventory.application.InventoryService;
+import dev.oreo.modulith.paper.PaperPlatform;
 import com.oreo.gui.PatternRegistry;
 import com.oreo.items.ItemLevelManager;
 import com.oreo.listener.*;
@@ -9,10 +13,10 @@ import fr.minuskube.inv.InventoryManager;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 
-final class InventoryResources {
+public final class InventoryResources {
     private InventoryResources() {}
 
-    static void start(InventoryParameters p, ModuleContext context) {
+    public static InventoryService start(InventoryParameters p, ModuleContext context, CoreConfigurationApi config) {
         var plugin = p.plugin();
         InventoryManager manager = new InventoryManager(plugin);
         p.inventory().accept(manager);
@@ -25,18 +29,19 @@ final class InventoryResources {
         registry.reload();
         ItemLevelManager levels = new ItemLevelManager(plugin);
         p.levels().accept(levels);
-        if (plugin.getConfig().getBoolean("regenerate-default-guis", true))
+        if (config.regenerateDefaultGuis())
             plugin.saveResource("item_upgrades/sword_upgrade.yml", true);
         levels.reload();
         for (Listener listener : new Listener[] {new PlayerQuitListener(), new PlayerDeathListener(),
                 new ChatInputListener(plugin), new BottomInventoryListener(plugin), new InputSlotListener(plugin)}) {
-            context.lifecycle().onClose(() -> HandlerList.unregisterAll(listener));
-            plugin.getServer().getPluginManager().registerEvents(listener, plugin);
+            context.platform(PaperPlatform.class).registerListener(context, listener);
         }
+        return new InventoryService(plugin, registry);
     }
 
-    static void stop(InventoryParameters p) {
+    public static void stop(InventoryParameters p) {
         InventoryShutdown.restorePlayers(p.plugin());
+        p.service().accept(null);
         p.levels().accept(null);
         p.registry().accept(null);
         p.patterns().accept(null);

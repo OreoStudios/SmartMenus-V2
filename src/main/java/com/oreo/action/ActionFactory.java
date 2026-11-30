@@ -30,7 +30,7 @@ public class ActionFactory {
 
     private static final Random RANDOM = new Random();
 
-    private static Map<String, Function<Map<String, Object>, Action>> customRegistry = null;
+    private static volatile Map<String, Function<Map<String, Object>, Action>> customRegistry = null;
 
     public static void setCustomRegistry(Map<String, Function<Map<String, Object>, Action>> registry) {
         customRegistry = registry;
@@ -57,7 +57,7 @@ public class ActionFactory {
         if (map == null) return null;
         Object typeObj = map.get("type");
         if (typeObj == null) return null;
-        String type = typeObj.toString().toUpperCase();
+        String type = typeObj.toString().toUpperCase(java.util.Locale.ROOT);
 
         return switch (type) {
             case "PLAYER_MESSAGE" -> new PlayerMessageAction(str(map, "message", ""));
@@ -104,8 +104,9 @@ public class ActionFactory {
     }
 
     private static Action parseCustomAction(String type, Map<String, Object> map) {
-        if (customRegistry == null) return null;
-        Function<Map<String, Object>, Action> factory = customRegistry.get(type);
+        var registry = customRegistry;
+        if (registry == null) return null;
+        Function<Map<String, Object>, Action> factory = registry.get(type);
         if (factory == null) return null;
         try {
             return factory.apply(map);
