@@ -21,7 +21,7 @@ public final class CommandsModule implements MinecraftModule {
     @Override public void enable(ModuleContext context) {
         SmartMenus plugin = parameters.plugin();
         context.lifecycle().onClose(parameters.stop());
-        context.lifecycle().onClose(() -> HandlerList.unregisterAll(plugin));
+        context.lifecycle().onClose(() -> HandlerList.unregisterAll((org.bukkit.event.Listener) plugin));
         var command = plugin.getCommand("smartmenus");
         if (command != null) {
             var executor = new SmartMenusCommand(plugin);
