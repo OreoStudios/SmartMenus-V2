@@ -11,7 +11,7 @@ import org.bukkit.event.HandlerList;
 
 import java.util.function.Consumer;
 
-@PluginModule(value = "editor", dependencies = "legacy-menus")
+@PluginModule(value = "editor", dependencies = "inventory")
 public final class EditorModule implements MinecraftModule {
     public record Parameters(SmartMenus plugin, Consumer<EditorManager> bridge) {}
     private final Parameters parameters;
