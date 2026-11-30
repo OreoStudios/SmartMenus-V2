@@ -1,6 +1,9 @@
 package com.oreo;
 
 import com.oreo.bedrock.BedrockManager;
+import com.oreo.modulith.editor.EditorModule;
+import com.oreo.modulith.bedrock.BedrockModule;
+import com.oreo.modulith.converters.ConvertersModule;
 import com.oreo.modulith.legacy.lifecycle.LegacyMenusModule;
 import com.oreo.modulith.legacy.lifecycle.LegacyParameters;
 import com.oreo.modulith.scripting.lifecycle.ScriptingModule;
@@ -74,6 +77,11 @@ public class SmartMenus extends JavaPlugin implements Listener {
         modulith = PaperModulith.builder(this)
                 .functor(ScriptingModule.class, ScriptingParameters.defaults(this),
                         (parameters, context) -> new ScriptingModule(parameters))
+                .functor(ConvertersModule.class, this, (plugin, context) -> new ConvertersModule(plugin))
+                .functor(EditorModule.class, new EditorModule.Parameters(this, manager -> editorManager = manager),
+                        (parameters, context) -> new EditorModule(parameters))
+                .functor(BedrockModule.class, new BedrockModule.Parameters(this, manager -> bedrockManager = manager),
+                        (parameters, context) -> new BedrockModule(parameters))
                 .functor(LegacyMenusModule.class, new LegacyParameters(this::enableLegacy, this::disableLegacy),
                         (parameters, context) -> new LegacyMenusModule(
                                 parameters, context.services().require(ScriptingApi.class)))
@@ -107,8 +115,6 @@ public class SmartMenus extends JavaPlugin implements Listener {
         if (getConfig().getBoolean("regenerate-default-guis", true)) {
             saveDefaultGuiFiles();
         }
-
-        setupConverterFolders();
 
         messageManager = new MessageManager(this);
 
@@ -164,30 +170,9 @@ public class SmartMenus extends JavaPlugin implements Listener {
         Bukkit.getPluginManager().registerEvents(new BottomInventoryListener(this), this);
         Bukkit.getPluginManager().registerEvents(new InputSlotListener(this), this);
 
-        editorManager = new EditorManager(this);
-        Bukkit.getPluginManager().registerEvents(new com.oreo.editor.EditorListener(this, editorManager), this);
-        Bukkit.getPluginManager().registerEvents(new com.oreo.editor.EditorChatListener(this, editorManager), this);
-
-        bedrockManager = new BedrockManager(this);
-
         getServer().getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
 
         SmartScheduler.runTask(this, this::hookOreoEssentialsIfPresent);
-    }
-
-    private void setupConverterFolders() {
-        String[] dirs = {
-            "converter/commandpanel",
-            "converter/deluxemenus",
-            "converter/zmenus",
-            "guis/converted"
-        };
-        for (String dir : dirs) {
-            java.io.File folder = new java.io.File(getDataFolder(), dir);
-            if (!folder.exists()) {
-                folder.mkdirs();
-            }
-        }
     }
 
     private void saveDefaultGuiFiles() {
