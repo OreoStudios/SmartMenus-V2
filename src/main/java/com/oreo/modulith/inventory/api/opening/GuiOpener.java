@@ -7,6 +7,7 @@ import com.oreo.modulith.inventory.api.model.MenuContext;
 import com.oreo.SmartMenus;
 import com.oreo.modulith.bedrock.api.BedrockApi;
 import com.oreo.modulith.actions.api.conditions.Condition;
+import com.oreo.modulith.actions.api.conditions.ConditionFlow;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
@@ -50,6 +51,13 @@ public final class GuiOpener {
         if (def == null) return false;
 
         if (options.checkRequirements() || def.getNativeDialog() != null) {
+            if (def.getOpenRequirements().stream().anyMatch(Condition::requiresAsync)) {
+                ConditionFlow.check(plugin, player, def.getOpenRequirements(), () -> {
+                    if (plugin.getInventoryApi() != null && plugin.getInventoryApi().find(def.getId()) == def)
+                        openChecked(plugin, player, def, options, target);
+                });
+                return true; // accepted; the actual open follows asynchronous authorization
+            }
             for (Condition req : def.getOpenRequirements()) {
                 if (!req.check(player)) {
                     player.sendMessage(req.getErrorMessage(player));
@@ -57,7 +65,10 @@ public final class GuiOpener {
                 }
             }
         }
+        return openChecked(plugin, player, def, options, target);
+    }
 
+    private static boolean openChecked(SmartMenus plugin, Player player, GuiDefinition def, OpenOptions options, Player target) {
         if ((options.checkCooldown() || def.getNativeDialog() != null) && plugin.getCooldownGate() != null
                 && !plugin.getCooldownGate().tryUse(player, def.getOpenCooldown())) {
             return false;

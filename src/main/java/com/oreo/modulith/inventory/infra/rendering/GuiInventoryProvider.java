@@ -17,6 +17,8 @@ import com.oreo.modulith.animations.api.rendering.FrameRenderer;
 import com.oreo.modulith.animations.api.AnimationSessions;
 import com.oreo.modulith.animations.api.AnimationSessionFactory;
 import com.oreo.modulith.actions.api.conditions.Condition;
+import com.oreo.modulith.actions.api.conditions.ConditionFlow;
+import com.oreo.modulith.core.api.util.SmartScheduler;
 import com.oreo.modulith.integrations.api.items.ItemProvider;
 import com.oreo.modulith.core.api.util.ColorUtil;
 import fr.minuskube.inv.ClickableItem;
@@ -440,19 +442,19 @@ public class GuiInventoryProvider implements InventoryProvider {
     }
 
     private void executeClickActions(SmartMenus plugin, Player player, GuiItem guiItem, String clickKey, Map<String, String> vars) {
-
+        // Snapshot the menu arguments before an asynchronous payment can yield.
+        Map<String, String> captured = new HashMap<>(vars);
+        ArgManager.getAll(player.getUniqueId()).forEach((key, value) -> captured.put("arg_" + key, value));
         if (guiItem.hasConditions()) {
-            for (Condition condition : guiItem.getConditions()) {
-                if (!condition.check(player)) {
-                    player.sendMessage(condition.getErrorMessage(player));
-                    player.closeInventory();
-                    return;
-                }
-            }
-        } else {
-            if (!checkLegacyRequirementsCheckOnly(player, guiItem)) return;
+            ConditionFlow.purchase(plugin, player, guiItem.getConditions(),
+                    () -> runPaidClick(plugin, player, guiItem, clickKey, captured));
+        } else if (checkLegacyRequirementsCheckOnly(player, guiItem)
+                && checkLegacyRequirementsConsumeOnly(player, guiItem)) {
+            runPaidClick(plugin, player, guiItem, clickKey, captured);
         }
+    }
 
+    private void runPaidClick(SmartMenus plugin, Player player, GuiItem guiItem, String clickKey, Map<String, String> vars) {
         List<Action> actions = new ArrayList<>();
         Map<String, List<Action>> clickActions = guiItem.getClickActions();
 
@@ -473,11 +475,6 @@ public class GuiInventoryProvider implements InventoryProvider {
         Map<String, String> execVars = new HashMap<>(vars);
         execVars.put("player", player.getName());
 
-        Map<String, String> argVars = ArgManager.getAll(player.getUniqueId());
-        for (Map.Entry<String, String> e : argVars.entrySet()) {
-            execVars.put("arg_" + e.getKey(), e.getValue());
-        }
-
         for (Action action : actions) {
             try {
                 action.execute(plugin, player, execVars);
@@ -487,20 +484,8 @@ public class GuiInventoryProvider implements InventoryProvider {
         }
 
         if (guiItem.isAutoUpdate()) {
-            Bukkit.getScheduler().runTaskLater(plugin, () ->
+            SmartScheduler.runTaskLaterForPlayer(plugin, player, () ->
                     pendingFullRefresh.add(player.getUniqueId()), 5L);
-        }
-
-        if (guiItem.hasConditions()) {
-            for (Condition condition : guiItem.getConditions()) {
-                if (!condition.take(player)) {
-                    player.sendMessage(ColorUtil.color("&c✖ Paiement impossible. Transaction annulée."));
-                    player.closeInventory();
-                    return;
-                }
-            }
-        } else {
-            checkLegacyRequirementsConsumeOnly(player, guiItem);
         }
 
         if (guiItem.isCloseOnClick()) {

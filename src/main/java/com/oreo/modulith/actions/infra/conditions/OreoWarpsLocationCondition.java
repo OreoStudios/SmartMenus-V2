@@ -3,9 +3,7 @@ package com.oreo.modulith.actions.infra.conditions;
 import com.oreo.SmartMenus;
 import com.oreo.modulith.actions.api.conditions.Condition;
 import com.oreo.modulith.actions.api.conditions.ConditionType;
-import fr.elias.oreoEssentials.OreoEssentials;
-import fr.elias.oreoEssentials.modules.warps.WarpService;
-import org.bukkit.Bukkit;
+import com.oreo.modulith.integrations.api.EssentialsApi.Warps;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -35,7 +33,7 @@ public class OreoWarpsLocationCondition implements Condition {
 
     @Override
     public boolean check(Player player) {
-        WarpService service = getWarpService();
+        Warps service = getWarpService();
         if (service == null) return false;
 
         try {
@@ -49,7 +47,7 @@ public class OreoWarpsLocationCondition implements Condition {
 
             Location playerLocation = player.getLocation();
 
-            if (!warpLocation.getWorld().equals(playerLocation.getWorld())) {
+            if (warpLocation.getWorld() == null || !warpLocation.getWorld().equals(playerLocation.getWorld())) {
                 return false;
             }
 
@@ -72,7 +70,7 @@ public class OreoWarpsLocationCondition implements Condition {
 
     @Override
     public String getErrorMessage(Player player) {
-        WarpService service = getWarpService();
+        Warps service = getWarpService();
 
         if (service == null) {
             return plugin.getMessageManager().getMessage("conditions.oreo_warps_location.unavailable", player);
@@ -89,9 +87,9 @@ public class OreoWarpsLocationCondition implements Condition {
 
             Location playerLocation = player.getLocation();
 
-            if (!warpLocation.getWorld().equals(playerLocation.getWorld())) {
+            if (warpLocation.getWorld() == null || !warpLocation.getWorld().equals(playerLocation.getWorld())) {
                 Map<String, String> replacements = new HashMap<>();
-                replacements.put("world", warpLocation.getWorld().getName());
+                replacements.put("world", warpLocation.getWorld() == null ? "unavailable" : warpLocation.getWorld().getName());
                 replacements.put("current", playerLocation.getWorld().getName());
                 return plugin.getMessageManager().getMessage("conditions.oreo_warps_location.wrong_world", player, replacements);
             }
@@ -137,16 +135,9 @@ public class OreoWarpsLocationCondition implements Condition {
         return ConditionType.OREO_WARPS_LOCATION;
     }
 
-    private WarpService getWarpService() {
-        try {
-            OreoEssentials oreo = (OreoEssentials) Bukkit.getPluginManager().getPlugin("OreoEssentials");
-            return oreo != null && oreo.isEnabled() ? oreo.getWarpService() : null;
-        } catch (Exception e) {
-            Map<String, String> replacements = new HashMap<>();
-            replacements.put("error", e.getMessage());
-            plugin.getLogger().warning(plugin.getMessageManager().getMessage("errors.oreo_warps_service_failed", replacements));
-            return null;
-        }
+    private Warps getWarpService() {
+        var api = plugin.getEssentialsApi();
+        return api == null ? null : api.warps();
     }
 
     private double getHorizontalDistance(Location loc1, Location loc2) {

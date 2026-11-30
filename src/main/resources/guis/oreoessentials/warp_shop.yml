@@ -3,7 +3,7 @@
 # Checks whether a warp exists and/or whether the player has
 # permission to use it.
 # Not consumable.
-# Needs: OreoEssentials
+# Needs: OEssentials (legacy OreoEssentials also supported)
 # ============================================================
 warp_shop:
   title: "&5&lWarp Shop"

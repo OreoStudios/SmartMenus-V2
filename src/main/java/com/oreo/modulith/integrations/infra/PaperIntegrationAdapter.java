@@ -20,12 +20,15 @@ public final class PaperIntegrationAdapter implements IntegrationApi {
         this.events = events;
         provider = new DefaultItemProvider(plugin);
     }
+    @Override public com.oreo.modulith.integrations.api.EssentialsApi essentials() { return provider.essentials(); }
+    @Override public void resetOreo() { ready.set(false); provider.reloadHooks(); }
     @Override public void refreshOreoIfPresent() {
-        var oreo = Bukkit.getPluginManager().getPlugin("OreoEssentials");
+        var oreo = Bukkit.getPluginManager().getPlugin("OEssentials");
+        if (oreo == null || !oreo.isEnabled()) oreo = Bukkit.getPluginManager().getPlugin("OreoEssentials");
         if (oreo == null || !oreo.isEnabled() || !ready.compareAndSet(false, true)) return;
         try {
             provider.reloadHooks();
-            plugin.getLogger().info("Detected OreoEssentials. Enabling Oreo hooks...");
+            plugin.getLogger().info("Detected " + oreo.getName() + ". Enabling essentials hooks...");
             events.accept(new OreoIntegrationReady(provider.hasOreoEconomy()));
         } catch (RuntimeException | LinkageError failure) {
             ready.set(false);

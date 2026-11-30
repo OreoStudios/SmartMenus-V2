@@ -80,4 +80,26 @@ class ConditionFactoryTest {
         s.set("type", "WORLD");
         assertNull(factory.parseCondition(s));
     }
+    @Test
+    void modernAndLegacyEssentialsAliasesRemainAvailable() {
+        for (String type : new String[]{"OREO_CURRENCY", "CURRENCY", "OESSENTIALS_CURRENCY"}) {
+            ConfigurationSection section = section();
+            section.set("type", type);
+            section.set("currency", "gems");
+            section.set("amount", 10.0);
+            assertInstanceOf(com.oreo.modulith.actions.infra.conditions.OreoCurrencyCondition.class, factory.parseCondition(section));
+        }
+        for (String type : new String[]{"OREO_WARPS", "OESSENTIALS_WARP", "OESSENTIALS_WARPS"}) {
+            ConfigurationSection section = section();
+            section.set("type", type);
+            section.set("warp", "spawn");
+            assertInstanceOf(com.oreo.modulith.actions.infra.conditions.OreoWarpsCondition.class, factory.parseCondition(section));
+        }
+        for (String type : new String[]{"OREO_WARPS_LOCATION", "OESSENTIALS_WARP_LOCATION", "OESSENTIALS_WARPS_LOCATION"}) {
+            ConfigurationSection section = section();
+            section.set("type", type);
+            section.set("warp", "spawn");
+            assertInstanceOf(com.oreo.modulith.actions.infra.conditions.OreoWarpsLocationCondition.class, factory.parseCondition(section));
+        }
+    }
 }

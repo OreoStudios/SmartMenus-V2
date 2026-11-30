@@ -3,7 +3,7 @@
 # Requires the player to be within `radius` blocks of a warp.
 # Placeholders in error_message: {warp} {distance} {radius}
 # Not consumable.
-# Needs: OreoEssentials
+# Needs: OEssentials (legacy OreoEssentials also supported)
 # ============================================================
 warp_location_shop:
   title: "&6&lLocation Shop"
