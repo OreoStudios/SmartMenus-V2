@@ -7,7 +7,7 @@ import dev.oreo.modulith.core.ModuleContext;
 import dev.oreo.modulith.core.PluginModule;
 import java.util.function.Consumer;
 
-@PluginModule(value = "bedrock", dependencies = "legacy-menus")
+@PluginModule(value = "bedrock", dependencies = "inventory")
 public final class BedrockModule implements MinecraftModule {
     public record Parameters(SmartMenus plugin, Consumer<BedrockManager> bridge) {}
     private final Parameters parameters;
