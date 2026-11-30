@@ -1,6 +1,6 @@
 package com.oreo.modulith.pagination.infra;
 
-import com.oreo.gui.DynamicSource;
+import com.oreo.modulith.pagination.api.model.DynamicSource;
 import com.oreo.modulith.pagination.api.DynamicSources;
 
 import org.bukkit.Bukkit;

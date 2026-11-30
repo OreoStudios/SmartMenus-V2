@@ -23,7 +23,7 @@ class AnimationControllerTest {
         final List<Integer> renderedSlots = new ArrayList<>();
 
         @Override
-        public ClickableItem render(int slot, com.oreo.gui.GuiItem item) {
+        public ClickableItem render(int slot, com.oreo.modulith.inventory.api.model.GuiItem item) {
             renderedSlots.add(slot);
             return null; // the controller still calls contents.set with null; that's fine here
         }

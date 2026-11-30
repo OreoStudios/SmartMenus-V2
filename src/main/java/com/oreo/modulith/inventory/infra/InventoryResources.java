@@ -5,7 +5,7 @@ import com.oreo.modulith.inventory.api.InventoryParameters;
 import com.oreo.modulith.core.api.CoreConfigurationApi;
 import com.oreo.modulith.inventory.application.InventoryService;
 import dev.oreo.modulith.paper.PaperPlatform;
-import com.oreo.gui.PatternRegistry;
+import com.oreo.modulith.inventory.infra.config.PatternRegistry;
 import com.oreo.items.ItemLevelManager;
 import com.oreo.listener.*;
 import dev.oreo.modulith.core.ModuleContext;

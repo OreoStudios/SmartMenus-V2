@@ -1,6 +1,6 @@
 package com.oreo.modulith.bedrock.api;
 
-import com.oreo.gui.GuiDefinition;
+import com.oreo.modulith.inventory.api.model.GuiDefinition;
 import dev.oreo.modulith.core.ModuleApi;
 import org.bukkit.entity.Player;
 

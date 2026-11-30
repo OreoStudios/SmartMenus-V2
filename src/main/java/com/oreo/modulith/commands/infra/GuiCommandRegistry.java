@@ -1,8 +1,8 @@
 package com.oreo.modulith.commands.infra;
 
 import com.oreo.SmartMenus;
-import com.oreo.gui.GuiDefinition;
-import com.oreo.gui.GuiOpener.OpenOptions;
+import com.oreo.modulith.inventory.api.model.GuiDefinition;
+import com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions;
 import com.oreo.modulith.commands.api.CommandRegistryApi;
 import com.oreo.modulith.commands.domain.CommandNames;
 import com.oreo.modulith.inventory.api.InventoryApi;

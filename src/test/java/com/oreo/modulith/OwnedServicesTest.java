@@ -1,6 +1,6 @@
 package com.oreo.modulith;
 
-import com.oreo.gui.ChatInputManager.PendingInput;
+import com.oreo.modulith.inventory.api.sessions.ChatInputManager.PendingInput;
 import com.oreo.modulith.inventory.application.MenuSessionService;
 import com.oreo.modulith.storage.application.CooldownStorageService;
 import com.oreo.modulith.commands.domain.CommandNames;

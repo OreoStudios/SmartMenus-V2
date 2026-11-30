@@ -1,10 +1,10 @@
 package com.oreo.listener;
 
-import com.oreo.gui.BottomInventoryManager;
-import com.oreo.gui.BottomInventoryMode;
-import com.oreo.gui.BottomInventoryService;
-import com.oreo.gui.GuiDefinition;
-import com.oreo.gui.GuiInventoryProvider;
+import com.oreo.modulith.inventory.infra.rendering.BottomInventoryManager;
+import com.oreo.modulith.inventory.api.model.BottomInventoryMode;
+import com.oreo.modulith.inventory.infra.rendering.BottomInventoryService;
+import com.oreo.modulith.inventory.api.model.GuiDefinition;
+import com.oreo.modulith.inventory.infra.rendering.GuiInventoryProvider;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

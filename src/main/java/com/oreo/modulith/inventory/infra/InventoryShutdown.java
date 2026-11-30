@@ -1,7 +1,12 @@
 package com.oreo.modulith.inventory.infra;
 
 import com.oreo.SmartMenus;
-import com.oreo.gui.*;
+import com.oreo.modulith.inventory.api.sessions.ArgManager;
+import com.oreo.modulith.inventory.api.sessions.ChatInputManager;
+import com.oreo.modulith.inventory.api.sessions.NavigationManager;
+import com.oreo.modulith.inventory.infra.rendering.BottomInventoryService;
+import com.oreo.modulith.inventory.infra.rendering.GuiInventoryProvider;
+import com.oreo.modulith.pagination.api.compat.PageManager;
 import org.bukkit.entity.Player;
 import java.util.UUID;
 import java.util.logging.Level;

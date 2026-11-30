@@ -1,7 +1,7 @@
 package com.oreo.bedrock;
 
 import com.oreo.SmartMenus;
-import com.oreo.gui.ArgManager;
+import com.oreo.modulith.inventory.api.sessions.ArgManager;
 import com.oreo.modulith.dialogs.api.DialogSessions;
 import com.oreo.modulith.dialogs.api.DialogSessionFactory;
 import io.papermc.paper.dialog.Dialog;
@@ -46,7 +46,7 @@ public final class PaperDialogSender {
         nativeSessions.invalidate(playerId);
     }
 
-    public static void sendNative(SmartMenus plugin, Player player, com.oreo.gui.GuiDefinition definition) {
+    public static void sendNative(SmartMenus plugin, Player player, com.oreo.modulith.inventory.api.model.GuiDefinition definition) {
         NativeDialogDefinition config = definition.getNativeDialog();
         DialogInstancesProvider inst = DialogInstancesProvider.instance();
         List<DialogBody> bodies = new ArrayList<>();
@@ -111,7 +111,7 @@ public final class PaperDialogSender {
                         com.oreo.util.SmartScheduler.runTaskForPlayer(plugin, p, () -> {
                             if (!sessions.complete(p.getUniqueId(), session) || !p.isOnline()
                                     || plugin.getGuiRegistry() == null || plugin.getGuiRegistry().getGui(definition.getId()) != definition
-                                    || !definition.getId().equals(com.oreo.gui.NavigationManager.peekCurrent(p.getUniqueId()))) return;
+                                    || !definition.getId().equals(com.oreo.modulith.inventory.api.sessions.NavigationManager.peekCurrent(p.getUniqueId()))) return;
                             try {
                                 for (var requirement : definition.getOpenRequirements()) {
                                     if (!requirement.check(p)) { p.sendMessage(requirement.getErrorMessage(p)); return; }

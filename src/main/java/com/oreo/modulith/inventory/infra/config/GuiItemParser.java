@@ -1,6 +1,10 @@
 package com.oreo.modulith.inventory.infra.config;
 
-import com.oreo.gui.*;
+import com.oreo.modulith.inventory.api.model.ButtonType;
+import com.oreo.modulith.inventory.api.model.GuiItem;
+import com.oreo.modulith.pagination.api.model.DynamicSource;
+
+
 
 import com.oreo.SmartMenus;
 import com.oreo.action.Action;

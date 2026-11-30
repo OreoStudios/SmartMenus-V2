@@ -1,12 +1,12 @@
 package com.oreo.listener;
 
 import com.oreo.SmartMenus;
-import com.oreo.gui.BottomInventoryManager;
-import com.oreo.gui.BottomInventoryMode;
-import com.oreo.gui.BottomInventoryService;
-import com.oreo.gui.GuiDefinition;
-import com.oreo.gui.GuiItem;
-import com.oreo.gui.GuiInventoryProvider;
+import com.oreo.modulith.inventory.infra.rendering.BottomInventoryManager;
+import com.oreo.modulith.inventory.api.model.BottomInventoryMode;
+import com.oreo.modulith.inventory.infra.rendering.BottomInventoryService;
+import com.oreo.modulith.inventory.api.model.GuiDefinition;
+import com.oreo.modulith.inventory.api.model.GuiItem;
+import com.oreo.modulith.inventory.infra.rendering.GuiInventoryProvider;
 import com.oreo.util.SmartScheduler;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

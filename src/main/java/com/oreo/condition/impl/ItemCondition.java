@@ -3,7 +3,7 @@ package com.oreo.condition.impl;
 import com.oreo.SmartMenus;
 import com.oreo.condition.Condition;
 import com.oreo.condition.ConditionType;
-import com.oreo.gui.BottomInventoryManager;
+import com.oreo.modulith.inventory.infra.rendering.BottomInventoryManager;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;

@@ -7,7 +7,7 @@ import com.oreo.action.Action;
 import com.oreo.action.ActionFactory;
 import com.oreo.condition.Condition;
 import com.oreo.condition.ConditionFactory;
-import com.oreo.gui.GuiDefinition;
+import com.oreo.modulith.inventory.api.model.GuiDefinition;
 import org.bukkit.entity.Player;
 
 import java.util.Collections;
@@ -67,16 +67,16 @@ public final class SmartMenusAPI {
     public boolean openGui(Player player, String guiId) {
         GuiDefinition def = findGui(guiId);
         if (def == null) return false;
-        return com.oreo.gui.GuiOpener.open(plugin, player, def,
-                com.oreo.gui.GuiOpener.OpenOptions.unchecked());
+        return com.oreo.modulith.inventory.api.opening.GuiOpener.open(plugin, player, def,
+                com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions.unchecked());
     }
 
     public boolean openGui(Player player, String guiId, Map<String, String> args) {
         GuiDefinition def = findGui(guiId);
         if (def == null) return false;
-        com.oreo.gui.ArgManager.store(player.getUniqueId(), args);
-        return com.oreo.gui.GuiOpener.open(plugin, player, def,
-                com.oreo.gui.GuiOpener.OpenOptions.unchecked());
+        com.oreo.modulith.inventory.api.sessions.ArgManager.store(player.getUniqueId(), args);
+        return com.oreo.modulith.inventory.api.opening.GuiOpener.open(plugin, player, def,
+                com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions.unchecked());
     }
 
     /**
@@ -91,8 +91,8 @@ public final class SmartMenusAPI {
     public boolean openGuiFor(Player viewer, String guiId, Player target) {
         GuiDefinition def = findGui(guiId);
         if (def == null) return false;
-        return com.oreo.gui.GuiOpener.open(plugin, viewer, def,
-                com.oreo.gui.GuiOpener.OpenOptions.unchecked(), target);
+        return com.oreo.modulith.inventory.api.opening.GuiOpener.open(plugin, viewer, def,
+                com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions.unchecked(), target);
     }
 
     public boolean isGuiLoaded(String guiId) {

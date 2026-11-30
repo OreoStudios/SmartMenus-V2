@@ -1,10 +1,10 @@
 package com.oreo.action;
 
 import com.oreo.SmartMenus;
-import com.oreo.gui.GuiDefinition;
-import com.oreo.gui.GuiOpener;
-import com.oreo.gui.GuiOpener.OpenOptions;
-import com.oreo.gui.NavigationManager;
+import com.oreo.modulith.inventory.api.model.GuiDefinition;
+import com.oreo.modulith.inventory.api.opening.GuiOpener;
+import com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions;
+import com.oreo.modulith.inventory.api.sessions.NavigationManager;
 import com.oreo.util.ColorUtil;
 import com.oreo.util.Ids;
 import me.clip.placeholderapi.PlaceholderAPI;

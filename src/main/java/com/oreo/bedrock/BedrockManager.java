@@ -6,8 +6,8 @@ import com.oreo.modulith.bedrock.api.BedrockIdentity;
 import com.oreo.modulith.bedrock.api.BedrockIdentityFactory;
 import com.oreo.action.Action;
 import com.oreo.condition.Condition;
-import com.oreo.gui.ArgManager;
-import com.oreo.gui.GuiItem;
+import com.oreo.modulith.inventory.api.sessions.ArgManager;
+import com.oreo.modulith.inventory.api.model.GuiItem;
 import com.oreo.util.ColorUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -40,7 +40,7 @@ public class BedrockManager implements BedrockApi {
         return identity.isBedrockPlayer(player);
     }
 
-    public boolean openForBedrock(Player player, com.oreo.gui.GuiDefinition definition) {
+    public boolean openForBedrock(Player player, com.oreo.modulith.inventory.api.model.GuiDefinition definition) {
         if (!isBedrockPlayer(player)) return false;
         BedrockFormDefinition form = definition.getBedrockDefinition();
         if (form == null) return false;
@@ -71,7 +71,7 @@ public class BedrockManager implements BedrockApi {
     }
 
     public boolean autoConvertForBedrock(Player player,
-                                          com.oreo.gui.GuiDefinition definition) {
+                                          com.oreo.modulith.inventory.api.model.GuiDefinition definition) {
         if (!isBedrockPlayer(player)) return false;
         if (!definition.isBedrockAutoConvert()) return false;
         if (definition.hasBedrockForm()) return false;
@@ -90,7 +90,7 @@ public class BedrockManager implements BedrockApi {
     }
 
     private BedrockFormDefinition buildAutoForm(Player player,
-                                                 com.oreo.gui.GuiDefinition definition) {
+                                                 com.oreo.modulith.inventory.api.model.GuiDefinition definition) {
         List<BedrockButton> buttons = new ArrayList<>();
 
         List<Integer> sortedSlots = new ArrayList<>(definition.getItems().keySet());

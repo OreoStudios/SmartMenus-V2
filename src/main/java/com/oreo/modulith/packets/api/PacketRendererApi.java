@@ -1,6 +1,6 @@
 package com.oreo.modulith.packets.api;
 
-import com.oreo.gui.BottomInventoryRenderer;
+import com.oreo.modulith.inventory.api.rendering.BottomInventoryRenderer;
 import dev.oreo.modulith.core.ModuleApi;
 import java.util.Optional;
 

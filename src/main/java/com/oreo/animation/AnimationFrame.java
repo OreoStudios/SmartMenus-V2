@@ -1,6 +1,6 @@
 package com.oreo.animation;
 
-import com.oreo.gui.GuiItem;
+import com.oreo.modulith.inventory.api.model.GuiItem;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;

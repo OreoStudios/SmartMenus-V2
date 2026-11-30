@@ -1,9 +1,9 @@
 package com.oreo.listener;
 
 import com.oreo.SmartMenus;
-import com.oreo.gui.GuiDefinition;
-import com.oreo.gui.GuiOpener;
-import com.oreo.gui.GuiOpener.OpenOptions;
+import com.oreo.modulith.inventory.api.model.GuiDefinition;
+import com.oreo.modulith.inventory.api.opening.GuiOpener;
+import com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions;
 import fr.elias.npcs.events.NPCInteractEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

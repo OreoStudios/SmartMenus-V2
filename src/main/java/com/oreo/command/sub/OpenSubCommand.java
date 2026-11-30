@@ -1,9 +1,9 @@
 package com.oreo.command.sub;
 
 import com.oreo.SmartMenus;
-import com.oreo.gui.GuiDefinition;
-import com.oreo.gui.GuiOpener;
-import com.oreo.gui.GuiOpener.OpenOptions;
+import com.oreo.modulith.inventory.api.model.GuiDefinition;
+import com.oreo.modulith.inventory.api.opening.GuiOpener;
+import com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;

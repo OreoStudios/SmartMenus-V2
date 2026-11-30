@@ -1,6 +1,6 @@
 package com.oreo.modulith.inventory.application;
 
-import com.oreo.gui.ChatInputManager.PendingInput;
+import com.oreo.modulith.inventory.api.sessions.ChatInputManager.PendingInput;
 import com.oreo.modulith.inventory.api.MenuSessionApi;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;

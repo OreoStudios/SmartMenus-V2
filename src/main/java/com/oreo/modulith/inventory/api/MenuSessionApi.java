@@ -1,6 +1,6 @@
 package com.oreo.modulith.inventory.api;
 
-import com.oreo.gui.ChatInputManager.PendingInput;
+import com.oreo.modulith.inventory.api.sessions.ChatInputManager.PendingInput;
 import dev.oreo.modulith.core.ModuleApi;
 import java.util.Map;
 import java.util.UUID;

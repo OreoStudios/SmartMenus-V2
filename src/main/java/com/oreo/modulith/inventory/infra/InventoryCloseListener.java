@@ -1,7 +1,7 @@
 package com.oreo.modulith.inventory.infra;
 
 import com.oreo.SmartMenus;
-import com.oreo.gui.GuiInventoryProvider;
+import com.oreo.modulith.inventory.infra.rendering.GuiInventoryProvider;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;

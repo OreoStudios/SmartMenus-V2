@@ -1,7 +1,7 @@
 package com.oreo.command.sub;
 
 import com.oreo.SmartMenus;
-import com.oreo.gui.GuiDefinition;
+import com.oreo.modulith.inventory.api.model.GuiDefinition;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;

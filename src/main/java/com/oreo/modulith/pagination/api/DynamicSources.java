@@ -1,6 +1,6 @@
 package com.oreo.modulith.pagination.api;
 
-import com.oreo.gui.DynamicSource;
+import com.oreo.modulith.pagination.api.model.DynamicSource;
 import dev.oreo.modulith.core.ModuleApi;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;

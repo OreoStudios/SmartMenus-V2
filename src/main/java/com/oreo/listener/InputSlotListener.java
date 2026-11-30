@@ -2,10 +2,10 @@ package com.oreo.listener;
 
 import com.oreo.SmartMenus;
 import com.oreo.action.Action;
-import com.oreo.gui.ButtonType;
-import com.oreo.gui.GuiDefinition;
-import com.oreo.gui.GuiInventoryProvider;
-import com.oreo.gui.GuiItem;
+import com.oreo.modulith.inventory.api.model.ButtonType;
+import com.oreo.modulith.inventory.api.model.GuiDefinition;
+import com.oreo.modulith.inventory.infra.rendering.GuiInventoryProvider;
+import com.oreo.modulith.inventory.api.model.GuiItem;
 import fr.minuskube.inv.ClickableItem;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;

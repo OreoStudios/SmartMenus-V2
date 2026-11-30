@@ -2,7 +2,7 @@ package com.oreo.listener;
 
 import com.oreo.SmartMenus;
 import com.oreo.action.Action;
-import com.oreo.gui.ChatInputManager;
+import com.oreo.modulith.inventory.api.sessions.ChatInputManager;
 import com.oreo.util.ColorUtil;
 import com.oreo.util.SmartScheduler;
 import org.bukkit.Bukkit;

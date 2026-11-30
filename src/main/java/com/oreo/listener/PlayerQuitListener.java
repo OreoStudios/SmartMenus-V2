@@ -1,11 +1,11 @@
 package com.oreo.listener;
 
-import com.oreo.gui.ArgManager;
-import com.oreo.gui.ChatInputManager;
-import com.oreo.gui.BottomInventoryService;
-import com.oreo.gui.GuiInventoryProvider;
-import com.oreo.gui.NavigationManager;
-import com.oreo.gui.PageManager;
+import com.oreo.modulith.inventory.api.sessions.ArgManager;
+import com.oreo.modulith.inventory.api.sessions.ChatInputManager;
+import com.oreo.modulith.inventory.infra.rendering.BottomInventoryService;
+import com.oreo.modulith.inventory.infra.rendering.GuiInventoryProvider;
+import com.oreo.modulith.inventory.api.sessions.NavigationManager;
+import com.oreo.modulith.pagination.api.compat.PageManager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
