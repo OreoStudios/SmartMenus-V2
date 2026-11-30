@@ -1,9 +1,6 @@
 package com.oreo.command.sub;
 
 import com.oreo.SmartMenus;
-import com.oreo.converter.CommandPanelConverter;
-import com.oreo.converter.DeluxeMenusConverter;
-import com.oreo.converter.ZMenusConverter;
 import org.bukkit.command.CommandSender;
 
 import java.io.File;
@@ -72,12 +69,7 @@ public class ConvertSubCommand extends SubCommand {
 
         File outputDir = new File(plugin.getDataFolder(), "guis/converted");
         try {
-            File outputFile = switch (convertType) {
-                case "cp", "commandpanel" -> CommandPanelConverter.convert(inputFile, outputDir, null);
-                case "dm", "deluxemenus" -> DeluxeMenusConverter.convert(inputFile, outputDir, null);
-                case "zm", "zmenus" -> ZMenusConverter.convert(inputFile, outputDir, null);
-                default -> throw new IOException("Unknown type");
-            };
+            File outputFile = plugin.getConversionApi().convert(convertType, inputFile, outputDir);
             plugin.reloadGuis();
             msg(sender, "&a✔ Converted successfully!");
             msg(sender, "&7Output: &fplugins/SmartMenus/guis/converted/" + outputFile.getName());
