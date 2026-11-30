@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           version="$(mvn -B -q -ntp help:evaluate -Dexpression=project.version -DforceStdout -Dstyle.color=never | sed -E 's/\x1B\[[0-9;]*[mK]//g')"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+          [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?(-SNAPSHOT)?$ ]]
           jar="target/SmartMenus-$version.jar"
           test -s "$jar"
           jar tf "$jar" > target/jar-contents.txt
@@ -59,7 +59,7 @@ jobs:
 
   release:
     needs: build
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    if: github.event_name != 'pull_request' && !endsWith(needs.build.outputs.version, '-SNAPSHOT') && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
