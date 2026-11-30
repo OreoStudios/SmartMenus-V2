@@ -1,10 +1,11 @@
 package com.oreo.modulith.scripting.api;
 
-import com.oreo.script.SmartMenusScriptEngine;
 import dev.oreo.modulith.core.ModuleApi;
+import org.bukkit.entity.Player;
 
-/** Transitional contract: existing action and condition callers retain the same engine. */
+/** Named scripting contract; no consumer needs a concrete runtime implementation. */
 @ModuleApi("engine")
 public interface ScriptingApi {
-    SmartMenusScriptEngine engine();
+    boolean evalCondition(String script, Player player);
+    void evalAction(String script, Player player);
 }
