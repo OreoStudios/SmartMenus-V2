@@ -67,7 +67,7 @@ class ModulithMigrationTest {
                 .functor(LegacyMenusModule.class, new LegacyParameters(engine -> {
                             events.add("start");
                             throw new IllegalStateException("simulated startup failure");
-                        }, () -> events.add("stop")))
+                        }, () -> events.add("stop")), (p, ctx) -> new LegacyMenusModule(p, ctx.services().require(ScriptingApi.class)))
                 .start());
         assertEquals(List.of("start", "stop"), events);
     }
