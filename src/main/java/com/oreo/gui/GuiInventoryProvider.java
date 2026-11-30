@@ -4,7 +4,8 @@ import com.oreo.SmartMenus;
 import com.oreo.action.Action;
 import com.oreo.animation.AnimationController;
 import com.oreo.animation.FrameRenderer;
-import com.oreo.animation.GuiAnimation;
+import com.oreo.modulith.animations.api.AnimationSessions;
+import com.oreo.modulith.animations.api.AnimationSessionFactory;
 import com.oreo.condition.Condition;
 import com.oreo.items.ItemProvider;
 import com.oreo.util.ColorUtil;
@@ -45,7 +46,11 @@ public class GuiInventoryProvider implements InventoryProvider {
     private static final Map<UUID, Map<Integer, ItemStack>> inputSlotPlaceholders = new ConcurrentHashMap<>();
 
     /** One {@link AnimationController} per open menu (keyed by viewer). Advanced from {@link #update}. */
-    private static final Map<UUID, AnimationController> animationControllers = new ConcurrentHashMap<>();
+    private static volatile AnimationSessions animationControllers = AnimationSessionFactory.create();
+
+    public static void bindAnimationSessions(AnimationSessions replacement) {
+        animationControllers = replacement == null ? AnimationSessionFactory.create() : replacement;
+    }
 
     private static NamespacedKey GUI_ITEM_KEY = null;
 
@@ -167,11 +172,8 @@ public class GuiInventoryProvider implements InventoryProvider {
     private void setupAnimations(Player player, InventoryContents contents, MenuContext ctx) {
         if (!definition.hasAnimations()) return;
 
-        AnimationController controller = new AnimationController();
-        for (Map.Entry<String, GuiAnimation> entry : definition.getAnimations().entrySet()) {
-            controller.register(entry.getKey(), entry.getValue());
-        }
-        animationControllers.put(player.getUniqueId(), controller);
+        AnimationController controller = animationControllers.open(
+                player.getUniqueId(), definition.getAnimations());
         contents.setProperty(AnimationController.CONTENTS_PROPERTY, controller);
 
         // Paint the first frame immediately so animated slots are never briefly empty.
@@ -649,12 +651,12 @@ public class GuiInventoryProvider implements InventoryProvider {
         tickCounters.remove(playerId);
         activeGuiDefs.remove(playerId);
         inputSlotPlaceholders.remove(playerId);
-        animationControllers.remove(playerId);
+        animationControllers.close(playerId);
     }
 
     public static void handleClose(SmartMenus plugin, Player player) {
         // Drop the animation controller so playback state never leaks past a close.
-        animationControllers.remove(player.getUniqueId());
+        animationControllers.close(player.getUniqueId());
         GuiDefinition def = activeGuiDefs.remove(player.getUniqueId());
         if (def == null || def.getCloseActions().isEmpty()) return;
         Map<String, String> vars = new java.util.HashMap<>();
