@@ -29,6 +29,8 @@ public class EditorManager {
 
     public void removeSession(UUID playerId) { sessions.remove(playerId); }
 
+    public void clearSessions() { sessions.clear(); }
+
     public void openEditor(Player player) {
         if (!player.hasPermission("smartmenus.editor") && !player.hasPermission("ogui.editor")) {
             player.sendMessage(ColorUtil.color("&cYou don't have permission to use the GUI editor."));
