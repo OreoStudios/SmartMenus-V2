@@ -11,7 +11,7 @@ import dev.oreo.modulith.core.PluginModule;
 
 @PluginModule(value = "inventory", dependencies = {
         "core", "storage", "actions", "integrations", "packets::renderer",
-        "scripting::engine", "animations", "pagination"
+        "scripting::engine", "animations", "pagination", "dialogs"
 })
 public final class InventoryModule implements MinecraftModule {
     private final InventoryParameters parameters;
