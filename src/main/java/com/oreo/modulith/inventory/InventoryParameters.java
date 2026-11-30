@@ -1,0 +1,19 @@
+package com.oreo.modulith.inventory;
+
+import com.oreo.SmartMenus;
+import com.oreo.gui.GuiRegistry;
+import com.oreo.gui.PatternRegistry;
+import com.oreo.items.ItemLevelManager;
+import com.oreo.script.SmartMenusScriptEngine;
+import fr.minuskube.inv.InventoryManager;
+import java.util.function.Consumer;
+
+/** Compatibility bridges for the public SmartMenus accessors during package extraction. */
+public record InventoryParameters(
+        SmartMenus plugin,
+        Consumer<InventoryManager> inventory,
+        Consumer<PatternRegistry> patterns,
+        Consumer<GuiRegistry> registry,
+        Consumer<ItemLevelManager> levels,
+        Consumer<SmartMenusScriptEngine> scripting
+) {}
