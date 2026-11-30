@@ -2,8 +2,8 @@
 
 The target remains a single shaded Paper plugin JAR, using MinecraftModulith 0.7.0 from the Oreo Studios Maven repository. Preserve existing YAML, commands, permissions, public APIs and optional plugin integrations.
 
-## Phase 1
-The runtime starts the scripting module and injects its engine through the named API into the transitional legacy lifecycle module. The legacy lifecycle still owns features not yet extracted. Core configuration, cooldown storage, converter folder preparation, editor and Bedrock manager initialization now have transitional lifecycle modules. Animation sessions and pagination state have dedicated layered services. Do not expose independent module restart commands until legacy listeners, tasks, channels and static state have been isolated. JavaScript engine availability is unchanged.
+## Runtime migration
+All requested feature areas have registered runtime modules; the production composition root uses a dedicated commands module instead of the transitional legacy module. Existing public facades remain compatibility bridges. Full source-layer isolation and independent restart safety are not yet established. JavaScript engine availability is unchanged.
 
 ## Layered module convention
 
@@ -27,19 +27,20 @@ Use the documented OCaml-inspired typed functors: each module gets its own param
 
 | Module | Status | Intended responsibility |
 | --- | --- | --- |
-| Core | Transitional | Bootstrap, shared configuration, lifecycle |
-| Inventory & rendering | Pending | Inventory session ownership and rendering |
-| PacketEvents | Pending | Optional packet transport and cleanup |
-| Native dialogs | Pending | Dialog sessions and callback validation |
+| Core | Runtime configuration and messages | Bootstrap, shared configuration, lifecycle |
+| Inventory & rendering | Runtime managers, listeners and cleanup | Inventory session ownership and rendering |
+| PacketEvents | Optional renderer service | Optional packet transport and cleanup |
+| Native dialogs | Runtime session ownership | Dialog sessions and callback validation |
 | Scripting & conditions | Started | Script engine extracted; remaining conditions pending |
-| Actions | Pending | Action execution and contracts |
+| Actions | Registry lifecycle; execution still uses existing adapters | Action execution and contracts |
 | GUI animations | Started — viewer session ownership | Animation state and playback |
 | Visual editor | Started — manager/listeners | Editor sessions and listeners |
 | Bedrock integration | Started — manager lifecycle | Bedrock detection and presentation |
-| Menu converters | Started — folder preparation only | Import and conversion |
-| External integrations | Pending | Optional dependency adapters |
+| Menu converters | Runtime conversion service and folders | Import and conversion |
+| External integrations | Runtime item provider; hook orchestration remains bridged | Optional dependency adapters |
 | Dynamic pagination | Started — viewer/menu page state | Page sources and viewer/target state |
-| Redis & storage | Started — cooldown provider lifecycle | Persistence and connection lifecycle |
+| Redis & storage | Runtime cooldown provider lifecycle | Persistence and connection lifecycle |
+| Commands | Runtime command lifecycle | Registration, aliases and shutdown |
 
 ## Phase 2 — animation and pagination state
 
@@ -53,4 +54,4 @@ The existing static `GuiInventoryProvider` and `PageManager` entry points delega
 - Extract modules incrementally with explicit APIs and dependency validation. No empty placeholder modules or unsupported hot-reload claims.
 - Verify final shutdown and inventory restoration before merging or releasing.
 
-This initial PR is not a completed migration or production-ready 4.0 release.
+The runtime migration is implemented across the listed feature areas. Remaining compatibility bridges, deeper source-layer extraction and real-server validation must be completed before declaring the migration production-ready.
