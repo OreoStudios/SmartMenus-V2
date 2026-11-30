@@ -19,6 +19,7 @@ import com.oreo.modulith.packets.lifecycle.PacketEventsModule;
 import com.oreo.modulith.storage.StorageModule;
 import com.oreo.modulith.bedrock.BedrockModule;
 import com.oreo.modulith.converters.ConvertersModule;
+import com.oreo.modulith.converters.api.ConversionApi;
 import com.oreo.modulith.legacy.lifecycle.LegacyMenusModule;
 import com.oreo.modulith.legacy.lifecycle.LegacyParameters;
 import com.oreo.modulith.scripting.lifecycle.ScriptingModule;
@@ -64,6 +65,7 @@ import java.util.logging.Level;
 public class SmartMenus extends JavaPlugin implements Listener {
 
     private PaperModulith modulith;
+    private ConversionApi conversionApi;
     private InventoryManager inventoryManager;
     private GuiRegistry guiRegistry;
     private ItemProvider itemProvider;
@@ -86,7 +88,8 @@ public class SmartMenus extends JavaPlugin implements Listener {
                 .functor(CoreModule.class, (Runnable) this::prepareConfiguration, (action, context) -> new CoreModule(action))
                 .functor(StorageModule.class, new StorageModule.Parameters(this, manager -> cooldownManager = manager),
                         (parameters, context) -> new StorageModule(parameters))
-                .functor(ConvertersModule.class, this, (plugin, context) -> new ConvertersModule(plugin))
+                .functor(ConvertersModule.class, new ConvertersModule.Parameters(this, service -> conversionApi = service),
+                        (parameters, context) -> new ConvertersModule(parameters))
                 .functor(EditorModule.class, new EditorModule.Parameters(this, manager -> editorManager = manager),
                         (parameters, context) -> new EditorModule(parameters))
                 .functor(BedrockModule.class, new BedrockModule.Parameters(this, manager -> bedrockManager = manager),
@@ -337,6 +340,8 @@ public class SmartMenus extends JavaPlugin implements Listener {
         registeredCommands.clear();
         registerGuiCommands();
     }
+
+    public ConversionApi getConversionApi() { return conversionApi; }
 
     public InventoryManager getInventoryManager() {
         return inventoryManager;
