@@ -1,8 +1,11 @@
 package com.oreo;
 
 import com.oreo.bedrock.BedrockManager;
-import com.oreo.modulith.legacy.LegacyMenusModule;
-import com.oreo.modulith.scripting.ScriptingModule;
+import com.oreo.modulith.legacy.lifecycle.LegacyMenusModule;
+import com.oreo.modulith.legacy.lifecycle.LegacyParameters;
+import com.oreo.modulith.scripting.lifecycle.ScriptingModule;
+import com.oreo.modulith.scripting.api.ScriptingApi;
+import com.oreo.modulith.scripting.api.ScriptingParameters;
 import dev.oreo.modulith.paper.PaperModulith;
 import com.oreo.editor.EditorManager;
 import com.oreo.api.SmartMenusAPI;
@@ -69,9 +72,11 @@ public class SmartMenus extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         modulith = PaperModulith.builder(this)
-                .functor(ScriptingModule.class, this, (plugin, context) -> new ScriptingModule(plugin))
-                .functor(LegacyMenusModule.class, this, (plugin, context) ->
-                        new LegacyMenusModule(plugin::enableLegacy, plugin::disableLegacy))
+                .functor(ScriptingModule.class, ScriptingParameters.defaults(this),
+                        (parameters, context) -> new ScriptingModule(parameters))
+                .functor(LegacyMenusModule.class, new LegacyParameters(this::enableLegacy, this::disableLegacy),
+                        (parameters, context) -> new LegacyMenusModule(
+                                parameters, context.services().require(ScriptingApi.class)))
                 .start();
     }
 
