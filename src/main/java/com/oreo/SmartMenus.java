@@ -7,6 +7,12 @@ import com.oreo.modulith.pagination.api.PaginationParameters;
 import com.oreo.modulith.pagination.lifecycle.PaginationModule;
 import com.oreo.modulith.editor.EditorModule;
 import com.oreo.modulith.core.CoreModule;
+import com.oreo.modulith.actions.ActionsModule;
+import com.oreo.modulith.integrations.IntegrationsModule;
+import com.oreo.modulith.inventory.InventoryModule;
+import com.oreo.modulith.inventory.InventoryParameters;
+import com.oreo.modulith.packets.api.PacketRendererApi;
+import com.oreo.modulith.packets.lifecycle.PacketEventsModule;
 import com.oreo.modulith.storage.StorageModule;
 import com.oreo.modulith.bedrock.BedrockModule;
 import com.oreo.modulith.converters.ConvertersModule;
@@ -95,6 +101,15 @@ public class SmartMenus extends JavaPlugin implements Listener {
                         (parameters, context) -> new AnimationsModule(parameters))
                 .functor(PaginationModule.class, new PaginationParameters(PageManager::bind),
                         (parameters, context) -> new PaginationModule(parameters))
+                .functor(ActionsModule.class, this, (plugin, context) -> new ActionsModule(plugin))
+                .functor(IntegrationsModule.class, new IntegrationsModule.Parameters(this, provider -> itemProvider = provider),
+                        (parameters, context) -> new IntegrationsModule(parameters))
+                .functor(PacketEventsModule.class, this, (plugin, context) -> new PacketEventsModule(plugin))
+                .functor(InventoryModule.class, new InventoryParameters(this, manager -> inventoryManager = manager,
+                                patterns -> patternRegistry = patterns, registry -> guiRegistry = registry,
+                                levels -> itemLevelManager = levels, engine -> scriptEngine = engine),
+                        (parameters, context) -> new InventoryModule(parameters,
+                                context.services().require(PacketRendererApi.class), context.services().require(ScriptingApi.class)))
                 .functor(LegacyMenusModule.class, new LegacyParameters(this::enableLegacy, this::disableLegacy),
                         (parameters, context) -> new LegacyMenusModule(
                                 parameters, context.services().require(ScriptingApi.class)))
@@ -106,6 +121,7 @@ public class SmartMenus extends JavaPlugin implements Listener {
         reloadConfig();
 
         saveResource("lang.yml", false);
+        messageManager = new MessageManager(this);
 
         if (getConfig().getBoolean("regenerate-default-guis", true)) {
             saveDefaultGuiFiles();
