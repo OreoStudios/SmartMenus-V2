@@ -12,6 +12,7 @@ public interface EssentialsApi {
     Currency currency(String id);
     Warps warps();
 
+    @ModuleApi("essentials")
     interface Currency {
         String name();
         String format(double amount);
@@ -19,6 +20,7 @@ public interface EssentialsApi {
         CompletableFuture<Boolean> withdraw(UUID player, double amount);
     }
 
+    @ModuleApi("essentials")
     interface Warps {
         Location getWarp(String name);
         boolean canUse(Player player, String name);
