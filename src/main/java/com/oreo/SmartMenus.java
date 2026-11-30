@@ -144,31 +144,7 @@ public class SmartMenus extends JavaPlugin implements Listener {
                 (getItemProvider() instanceof DefaultItemProvider dip && dip.hasOreoEconomy()) ? "yes" : "no"));
 
         printBanner();
-        BottomInventoryService.init(this);
-        SmartMenusAPI.init(this);
-        GuiInventoryProvider.initKeys(this);
-
-        messageManager = new MessageManager(this);
-
-        scriptEngine = engine;
-
-        inventoryManager = new InventoryManager(this);
-        inventoryManager.init();
-
-        itemProvider = new DefaultItemProvider(this);
         getLogger().info(messageManager.getMessage("loading.item_provider"));
-
-        patternRegistry = new PatternRegistry(this);
-        patternRegistry.reload();
-
-        guiRegistry = new GuiRegistry(this);
-        guiRegistry.reload();
-
-        itemLevelManager = new ItemLevelManager(this);
-        if (getConfig().getBoolean("regenerate-default-guis", true)) {
-            saveResource("item_upgrades/sword_upgrade.yml", true);
-        }
-        itemLevelManager.reload();
 
         SmartMenusCommand command = new SmartMenusCommand(this);
         if (getCommand("smartmenus") != null) {
@@ -194,11 +170,6 @@ public class SmartMenus extends JavaPlugin implements Listener {
         }
 
         Bukkit.getPluginManager().registerEvents(this, this);
-        Bukkit.getPluginManager().registerEvents(new PlayerQuitListener(), this);
-        Bukkit.getPluginManager().registerEvents(new PlayerDeathListener(), this);
-        Bukkit.getPluginManager().registerEvents(new ChatInputListener(this), this);
-        Bukkit.getPluginManager().registerEvents(new BottomInventoryListener(this), this);
-        Bukkit.getPluginManager().registerEvents(new InputSlotListener(this), this);
 
         getServer().getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
 
