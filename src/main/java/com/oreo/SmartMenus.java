@@ -21,8 +21,7 @@ import com.oreo.modulith.storage.api.StorageParameters;
 import com.oreo.modulith.bedrock.BedrockModule;
 import com.oreo.modulith.converters.ConvertersModule;
 import com.oreo.modulith.converters.api.ConversionApi;
-import com.oreo.modulith.legacy.lifecycle.LegacyMenusModule;
-import com.oreo.modulith.legacy.lifecycle.LegacyParameters;
+import com.oreo.modulith.commands.CommandsModule;
 import com.oreo.modulith.scripting.lifecycle.ScriptingModule;
 import com.oreo.modulith.scripting.api.ScriptingApi;
 import com.oreo.modulith.scripting.api.ScriptingParameters;
@@ -30,7 +29,6 @@ import dev.oreo.modulith.paper.PaperModulith;
 import com.oreo.editor.EditorManager;
 import com.oreo.items.ItemLevelManager;
 import com.oreo.util.SmartScheduler;
-import com.oreo.command.SmartMenusCommand;
 import com.oreo.gui.GuiOpener;
 import com.oreo.gui.GuiOpener.OpenOptions;
 import com.oreo.util.ColorUtil;
@@ -110,9 +108,8 @@ public class SmartMenus extends JavaPlugin implements Listener {
                                 levels -> itemLevelManager = levels, engine -> scriptEngine = engine),
                         (parameters, context) -> new InventoryModule(parameters,
                                 context.services().require(PacketRendererApi.class), context.services().require(ScriptingApi.class)))
-                .functor(LegacyMenusModule.class, new LegacyParameters(this::enableLegacy, this::disableLegacy),
-                        (parameters, context) -> new LegacyMenusModule(
-                                parameters, context.services().require(ScriptingApi.class)))
+                .functor(CommandsModule.class, new CommandsModule.Parameters(this, this::enableCommands, this::disableCommands),
+                        (parameters, context) -> new CommandsModule(parameters))
                 .start();
     }
 
@@ -129,7 +126,7 @@ public class SmartMenus extends JavaPlugin implements Listener {
 
     }
 
-    private void enableLegacy(SmartMenusScriptEngine engine) {
+    private void enableCommands() {
         if (!getDataFolder().exists()) {
             getDataFolder().mkdirs();
         }
@@ -145,12 +142,6 @@ public class SmartMenus extends JavaPlugin implements Listener {
 
         printBanner();
         getLogger().info(messageManager.getMessage("loading.item_provider"));
-
-        SmartMenusCommand command = new SmartMenusCommand(this);
-        if (getCommand("smartmenus") != null) {
-            getCommand("smartmenus").setExecutor(command);
-            getCommand("smartmenus").setTabCompleter(command);
-        }
 
         registerGuiCommands();
         getLogger().info("Registering GUI commands...");
@@ -168,8 +159,6 @@ public class SmartMenus extends JavaPlugin implements Listener {
         if (Bukkit.getPluginManager().getPlugin("ModeledNPCs") != null) {
             getLogger().info(messageManager.getMessage("loading.modelednpcs"));
         }
-
-        Bukkit.getPluginManager().registerEvents(this, this);
 
         getServer().getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
 
@@ -246,7 +235,7 @@ public class SmartMenus extends JavaPlugin implements Listener {
         }
     }
 
-    private void disableLegacy() {
+    private void disableCommands() {
         unregisterGuiCommands();
         org.bukkit.event.HandlerList.unregisterAll((Listener) this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, "BungeeCord");
