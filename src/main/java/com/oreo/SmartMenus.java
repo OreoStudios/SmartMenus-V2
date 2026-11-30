@@ -15,11 +15,13 @@ import com.oreo.modulith.integrations.IntegrationsModule;
 import com.oreo.modulith.inventory.InventoryModule;
 import com.oreo.modulith.inventory.InventoryParameters;
 import com.oreo.modulith.packets.api.PacketRendererApi;
+import com.oreo.modulith.packets.api.PacketParameters;
 import com.oreo.modulith.packets.lifecycle.PacketEventsModule;
 import com.oreo.modulith.storage.lifecycle.StorageModule;
 import com.oreo.modulith.storage.api.StorageParameters;
 import com.oreo.modulith.bedrock.BedrockModule;
-import com.oreo.modulith.converters.ConvertersModule;
+import com.oreo.modulith.converters.lifecycle.ConvertersModule;
+import com.oreo.modulith.converters.api.ConversionParameters;
 import com.oreo.modulith.converters.api.ConversionApi;
 import com.oreo.modulith.commands.CommandsModule;
 import com.oreo.modulith.scripting.lifecycle.ScriptingModule;
@@ -87,7 +89,7 @@ public class SmartMenus extends JavaPlugin implements Listener {
                 .functor(CoreModule.class, (Runnable) this::prepareConfiguration, (action, context) -> new CoreModule(action))
                 .functor(StorageModule.class, new StorageParameters(this, manager -> cooldownManager = manager),
                         (parameters, context) -> new StorageModule(parameters))
-                .functor(ConvertersModule.class, new ConvertersModule.Parameters(this, service -> conversionApi = service),
+                .functor(ConvertersModule.class, new ConversionParameters(getDataFolder().toPath(), service -> conversionApi = service),
                         (parameters, context) -> new ConvertersModule(parameters))
                 .functor(EditorModule.class, new EditorModule.Parameters(this, manager -> editorManager = manager),
                         (parameters, context) -> new EditorModule(parameters))
@@ -100,7 +102,8 @@ public class SmartMenus extends JavaPlugin implements Listener {
                 .functor(ActionsModule.class, this, (plugin, context) -> new ActionsModule(plugin))
                 .functor(IntegrationsModule.class, new IntegrationsModule.Parameters(this, provider -> itemProvider = provider),
                         (parameters, context) -> new IntegrationsModule(parameters))
-                .functor(PacketEventsModule.class, this, (plugin, context) -> new PacketEventsModule(plugin))
+                .functor(PacketEventsModule.class, new PacketParameters(this),
+                        (parameters, context) -> new PacketEventsModule(parameters))
                 .functor(DialogsModule.class, new DialogParameters(PaperDialogSender::bindNativeSessions),
                         (parameters, context) -> new DialogsModule(parameters))
                 .functor(InventoryModule.class, new InventoryParameters(this, manager -> inventoryManager = manager,
