@@ -23,29 +23,20 @@ import com.oreo.modulith.scripting.api.ScriptingApi;
 import com.oreo.modulith.scripting.api.ScriptingParameters;
 import dev.oreo.modulith.paper.PaperModulith;
 import com.oreo.editor.EditorManager;
-import com.oreo.api.SmartMenusAPI;
 import com.oreo.items.ItemLevelManager;
 import com.oreo.util.SmartScheduler;
 import com.oreo.command.SmartMenusCommand;
-import com.oreo.gui.ArgManager;
 import com.oreo.gui.GuiOpener;
 import com.oreo.gui.GuiOpener.OpenOptions;
 import com.oreo.util.ColorUtil;
-import com.oreo.gui.BottomInventoryService;
 import com.oreo.gui.GuiDefinition;
 import com.oreo.gui.GuiInventoryProvider;
 import com.oreo.gui.GuiRegistry;
-import com.oreo.gui.NavigationManager;
 import com.oreo.gui.PageManager;
 import com.oreo.gui.PatternRegistry;
 import com.oreo.items.DefaultItemProvider;
 import com.oreo.items.ItemProvider;
-import com.oreo.listener.BottomInventoryListener;
-import com.oreo.listener.ChatInputListener;
-import com.oreo.listener.InputSlotListener;
 import com.oreo.listener.NPCInteractListener;
-import com.oreo.listener.PlayerDeathListener;
-import com.oreo.listener.PlayerQuitListener;
 import com.oreo.script.SmartMenusScriptEngine;
 import com.oreo.util.MessageManager;
 import fr.minuskube.inv.InventoryManager;
@@ -247,31 +238,11 @@ public class SmartMenus extends JavaPlugin implements Listener {
     }
 
     private void disableLegacy() {
-
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            UUID id = p.getUniqueId();
-            GuiInventoryProvider.clearPlayerCache(id);
-            NavigationManager.clearAll(id);
-            PageManager.clearPlayer(id);
-            ArgManager.clear(id);
-            com.oreo.bedrock.PaperDialogSender.invalidateNative(id);
-            if (BottomInventoryService.getInstance() != null && BottomInventoryService.getInstance().isActive(id)) {
-                BottomInventoryService.getInstance().close(p);
-            }
-        }
-
+        unregisterGuiCommands();
+        org.bukkit.event.HandlerList.unregisterAll(this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, "BungeeCord");
-
-        editorManager = null;
-        inventoryManager = null;
-        guiRegistry = null;
-        itemProvider = null;
-        messageManager = null;
-        patternRegistry = null;
-        scriptEngine = null;
-        bedrockManager = null;
-        itemLevelManager = null;
         registeredCommands.clear();
+        oreoHooked = false;
         getLogger().info("Smart Menus disabled");
     }
 
