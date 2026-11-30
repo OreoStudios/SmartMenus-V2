@@ -1,0 +1,30 @@
+package com.oreo.modulith.inventory;
+
+import com.oreo.SmartMenus;
+import com.oreo.gui.*;
+import org.bukkit.entity.Player;
+import java.util.UUID;
+import java.util.logging.Level;
+
+/** Restore real inventories before releasing session state, even if another player fails. */
+final class InventoryShutdown {
+    private InventoryShutdown() {}
+
+    static void restorePlayers(SmartMenus plugin) {
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            UUID id = player.getUniqueId();
+            try {
+                var bottom = BottomInventoryService.getInstance();
+                if (bottom != null && bottom.isActive(id)) bottom.close(player);
+            } catch (RuntimeException | LinkageError failure) {
+                plugin.getLogger().log(Level.SEVERE, "Inventory restoration failed for " + id, failure);
+            } finally {
+                GuiInventoryProvider.clearPlayerCache(id);
+                NavigationManager.clearAll(id);
+                PageManager.clearPlayer(id);
+                ArgManager.clear(id);
+                com.oreo.bedrock.PaperDialogSender.invalidateNative(id);
+            }
+        }
+    }
+}
