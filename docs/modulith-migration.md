@@ -3,7 +3,7 @@
 The target remains a single shaded Paper plugin JAR, using MinecraftModulith 0.7.0 from the Oreo Studios Maven repository. Preserve existing YAML, commands, permissions, public APIs and optional plugin integrations.
 
 ## Phase 1
-The runtime starts the scripting module and injects its engine through the named API into the transitional legacy lifecycle module. The legacy lifecycle owns all other features for now. Do not expose independent module restart commands until legacy listeners, tasks, channels and static state have been isolated. JavaScript engine availability is unchanged.
+The runtime starts the scripting module and injects its engine through the named API into the transitional legacy lifecycle module. The legacy lifecycle still owns features not yet extracted. Core configuration, cooldown storage, converter folder preparation, editor and Bedrock manager initialization now have transitional lifecycle modules. Animation sessions and pagination state have dedicated layered services. Do not expose independent module restart commands until legacy listeners, tasks, channels and static state have been isolated. JavaScript engine availability is unchanged.
 
 ## Layered module convention
 
@@ -33,13 +33,17 @@ Use the documented OCaml-inspired typed functors: each module gets its own param
 | Native dialogs | Pending | Dialog sessions and callback validation |
 | Scripting & conditions | Started | Script engine extracted; remaining conditions pending |
 | Actions | Pending | Action execution and contracts |
-| GUI animations | Pending | Animation state and playback |
-| Visual editor | Pending | Editor sessions and listeners |
-| Bedrock integration | Pending | Bedrock detection and presentation |
-| Menu converters | Pending | Import and conversion |
+| GUI animations | Started — viewer session ownership | Animation state and playback |
+| Visual editor | Started — manager/listeners | Editor sessions and listeners |
+| Bedrock integration | Started — manager lifecycle | Bedrock detection and presentation |
+| Menu converters | Started — folder preparation only | Import and conversion |
 | External integrations | Pending | Optional dependency adapters |
-| Dynamic pagination | Pending | Page sources and viewer/target state |
-| Redis & storage | Pending | Persistence and connection lifecycle |
+| Dynamic pagination | Started — viewer/menu page state | Page sources and viewer/target state |
+| Redis & storage | Started — cooldown provider lifecycle | Persistence and connection lifecycle |
+
+## Phase 2 — animation and pagination state
+
+The existing static `GuiInventoryProvider` and `PageManager` entry points delegate to runtime-owned services through compatibility bindings. Each module has a package boundary, named API, typed functor input, application service and lifecycle cleanup. Pagination uses a pure zero-based PageIndex value object. The existing public animation controller, definition and playback classes remain compatible; their deeper package migration and the dynamic data-source adapters are still pending. No new scheduler task was added. The transitional facades have standalone fallback instances for callers outside a running plugin, and the module bindings are detached on shutdown.
 
 ## Acceptance gates
 - Maven clean verify and shaded JAR inspection.
