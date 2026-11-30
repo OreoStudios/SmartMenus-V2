@@ -1,57 +1,54 @@
-# SmartMenus 4.0 — MinecraftModulith migration
+# SmartMenus 4.0 — MinecraftModulith architecture
 
-The target remains a single shaded Paper plugin JAR, using MinecraftModulith 0.7.0 from the Oreo Studios Maven repository. Preserve existing YAML, commands, permissions, public APIs and optional plugin integrations.
+SmartMenus remains a single shaded Paper plugin JAR, built on MinecraftModulith 0.7.0 from the Oreo Studios Maven repository. Existing YAML paths, permissions, commands, public entry points and optional integrations are preserved by compatibility adapters. The development version is 4.0-SNAPSHOT.
 
-## Runtime migration
-All requested feature areas have registered runtime modules; the production composition root uses a dedicated commands module instead of the transitional legacy module. Existing public facades remain compatibility bridges. Full source-layer isolation and independent restart safety are not yet established. JavaScript engine availability is unchanged.
+## Composition and layers
 
-## Layered module convention
+`SmartMenus.onEnable()` is the production composition root: it registers fourteen typed functors with PaperModulith. Startup is dependency-ordered; shutdown runs lifecycle-owned cleanup in reverse order. The transitional legacy module is a test fixture only, not part of the production graph or JAR.
 
-Each extracted feature uses its own package root and `@ApplicationModule` declaration. The lifecycle class uses the same ID with `@PluginModule`. Only named `@ModuleApi` contracts cross module boundaries. A clean Maven build runs the Modulith annotation processor.
+Each feature root declares its identity and dependencies in `package-info.java` using `@ApplicationModule`. Its lifecycle class uses the matching `@PluginModule` identity. Named `@ModuleApi` contracts expose module services. Typed parameter records carry the inputs of each functor; named dependency resolution is performed through ModuleContext. The Maven annotation processor checks the declared boundaries.
 
 ```text
 com.oreo.modulith.<feature>/
-  package-info.java    # explicit module boundary and allowed dependencies
-  api/                 # named contracts, events and public parameter records
-  domain/              # pure business rules and value types
-  application/         # use cases and service orchestration
-  infra/               # Paper, packets, Redis, filesystem and third-party adapters
-  lifecycle/           # @PluginModule, resource ownership and typed composition
+  package-info.java  # boundary and declared dependencies
+  api/               # named contracts, events, typed parameters
+  domain/            # pure business rules and value types
+  application/       # service orchestration and state ownership
+  infra/             # Paper, packet, storage and third-party adapters
+  lifecycle/         # module startup, publication and cleanup
 ```
 
-Add real implementation classes to each layer when needed; no empty placeholder packages. Scripting is the first layered module: SimpleExpression in domain, ScriptingService in application, Jsr223ScriptRuntime in infra, named ScriptingApi and ScriptingParameters, and ScriptingModule in lifecycle. The legacy scripting facade delegates to the single runtime-owned service.
+Only layers with actual responsibilities are created. No empty placeholder packages or duplicate providers are needed. Named instances via bind() are useful for genuinely independent instances, not duplicate global managers.
 
-Use the documented OCaml-inspired typed functors: each module gets its own parameter record or strategy interface. The composition root supplies parameters and resolves declared APIs through ModuleContext, rather than passing the entire SmartMenus plugin into every feature. The initial scripting adapter needs the Paper plugin for the existing script binding; the transitional legacy module receives typed startup/shutdown callbacks. Named instances via bind() are reserved for genuinely independent instances (e.g. distinct storage backends), not duplicate global managers.
+## Production feature graph
 
-## Target boundaries
-
-| Module | Status | Intended responsibility |
+| Module ID | Responsibility now owned by the module | Declared prerequisites |
 | --- | --- | --- |
-| Core | Runtime configuration and messages | Bootstrap, shared configuration, lifecycle |
-| Inventory & rendering | Runtime managers, listeners and cleanup | Inventory session ownership and rendering |
-| PacketEvents | Optional renderer service | Optional packet transport and cleanup |
-| Native dialogs | Runtime session ownership | Dialog sessions and callback validation |
-| Scripting & conditions | Started | Script engine extracted; remaining conditions pending |
-| Actions | Registry lifecycle; execution still uses existing adapters | Action execution and contracts |
-| GUI animations | Started — viewer session ownership | Animation state and playback |
-| Visual editor | Started — manager/listeners | Editor sessions and listeners |
-| Bedrock integration | Started — manager lifecycle | Bedrock detection and presentation |
-| Menu converters | Runtime conversion service and folders | Import and conversion |
-| External integrations | Runtime item provider; hook orchestration remains bridged | Optional dependency adapters |
-| Dynamic pagination | Started — viewer/menu page state | Page sources and viewer/target state |
-| Redis & storage | Runtime cooldown provider lifecycle | Persistence and connection lifecycle |
-| Commands | Runtime command lifecycle | Registration, aliases and shutdown |
+| core | Configuration, bundled resources and messages | — |
+| storage | Cooldown provider selection, delegation and shutdown | core |
+| scripting | Script engine and expression domain rules | — |
+| converters | Menu import dispatch and conversion directories | — |
+| actions | Action/condition registry, compatibility API and plugin channel | scripting::engine |
+| integrations | Item provider, OreoEssentials readiness and hook lifecycle | core::configuration |
+| packets | Optional PacketEvents renderer service | — |
+| dialogs | Native dialog sessions and single-use response claims | — |
+| animations | Viewer-specific animation controller ownership | — |
+| pagination | Page state and Paper dynamic-source generation | — |
+| inventory | GUI/pattern/item-level managers, rendering selection, listeners, navigation, arguments, chat prompts and restoration | core::configuration, storage::cooldowns, actions::types, integrations::items, packets::renderer, scripting::engine, animations::sessions, pagination::pages, pagination::sources, dialogs::sessions |
+| editor | Editor manager, session service and listeners | inventory::menus |
+| bedrock | Floodgate detection and Bedrock forms | inventory::menus |
+| commands | Root command, dynamic aliases and integration-ready refresh | inventory::menus, editor::editor, bedrock::forms, converters::conversion, integrations::items, integrations::events |
 
-## Phase 2 — animation and pagination state
+Integration readiness is communicated through the MinecraftModulith event bus: integrations publishes OreoIntegrationReady; commands subscribes and rebuilds menus and aliases.
 
-The existing static `GuiInventoryProvider` and `PageManager` entry points delegate to runtime-owned services through compatibility bindings. Each module has a package boundary, named API, typed functor input, application service and lifecycle cleanup. Pagination uses a pure zero-based PageIndex value object. The existing public animation controller, definition and playback classes remain compatible; their deeper package migration and the dynamic data-source adapters are still pending. No new scheduler task was added. The transitional facades have standalone fallback instances for callers outside a running plugin, and the module bindings are detached on shutdown.
+## Compatibility and state ownership
 
-## Acceptance gates
-- Maven clean verify and shaded JAR inspection.
-- Test startup ordering, failed startup cleanup, and compatibility APIs.
-- Real Paper and Folia smoke tests; Geyser and PacketEvents present/absent.
-- Verify inventories, dialogs, commands, animation, conversion and reload behavior.
-- Extract modules incrementally with explicit APIs and dependency validation. No empty placeholder modules or unsupported hot-reload claims.
-- Verify final shutdown and inventory restoration before merging or releasing.
+The old public script, pagination, animation lookup, navigation, argument and chat-prompt entry points delegate to runtime-owned services. Standalone fallback instances preserve pre-bootstrap behavior, and the bindings are detached on shutdown. Chat inputs and dialog responses are consumed once; a stale response cannot claim a replacement session. Cooldown storage owns exactly one selected backend (YAML, PDC or Redis).
 
-The runtime migration is implemented across the listed feature areas. Remaining compatibility bridges, deeper source-layer extraction and real-server validation must be completed before declaring the migration production-ready.
+Existing renderer implementations, built-in actions and conditions, GUI definition classes, converter implementations and other legacy public types retain their existing Java package names. They are still invoked by adapters; these packages are not all independently isolated or restartable. Inventory restoration and Folia thread ownership require real-server testing. JavaScript engine availability is unchanged.
+
+## Verification
+
+Run `mvn -B -ntp clean verify` with Java 21. The architecture regression test validates the fourteen annotated production boundaries and their dependency graph. Service tests cover state isolation, callback claims, startup/failed-start cleanup, storage shutdown and compatibility behavior. CI also inspects the shaded JAR for the runtime, all fourteen module boundaries and lifecycle classes, and rejects production leakage of the legacy test fixture.
+
+Before a production release, test real Paper and Folia startup/shutdown, menu open/close and inventory restoration, native dialogs, Geyser/Floodgate, optional PacketEvents and dependency-present/absent cases, storage backends, converters, animations, editor and reload. The Maven suite does not establish those live-server guarantees or certify independent hot restart of every module.

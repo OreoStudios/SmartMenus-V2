@@ -4,6 +4,10 @@
 
 A powerful, fully-featured GUI plugin for Paper 1.21+ servers. Build complex interactive menus entirely through YAML configuration — no coding required.
 
+## SmartMenus 4.0 architecture
+
+The 4.0 development branch uses [MinecraftModulith](https://github.com/OreoStudios/MinecraftModulith) 0.7.0 with fourteen typed production modules, explicit named API dependencies, lifecycle-owned services and a single shaded plugin JAR. Existing public compatibility entry points and YAML configuration remain supported. See [the architecture and migration guide](docs/modulith-migration.md) for the module graph, layer conventions and remaining live-server acceptance checks.
+
 ## Features
 
 - **Native Paper dialogs** — configure multi-action and confirmation dialogs with text, item previews, form inputs and existing actions/conditions (Paper 1.21.8 target)
