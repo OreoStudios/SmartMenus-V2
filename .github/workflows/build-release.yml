@@ -57,7 +57,11 @@ jobs:
             echo "Test-only legacy module leaked into the production JAR" >&2
             exit 1
           fi
-          if grep -Eq '^com/oreo/(action|animation|api|bedrock|command|condition|converter|editor|gui|items|listener|script|util)/.*\.class | grep -Fx "version: '$version'"
+          if grep -Eq '^com/oreo/(action|animation|api|bedrock|command|condition|converter|editor|gui|items|listener|script|util)/.*\.class$' target/jar-contents.txt; then
+            echo "Former standalone package leaked into the shaded JAR" >&2
+            exit 1
+          fi
+          unzip -p "$jar" plugin.yml | grep -Fx "version: '$version'"
           (cd target && sha256sum "SmartMenus-$version.jar" > "SmartMenus-$version.jar.sha256")
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Upload plugin JAR
