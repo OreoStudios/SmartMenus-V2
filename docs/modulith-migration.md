@@ -1,6 +1,6 @@
 # SmartMenus 4.0 — MinecraftModulith architecture
 
-SmartMenus remains a single shaded Paper plugin JAR, built on MinecraftModulith 0.7.0 from the Oreo Studios Maven repository. Existing YAML paths, permissions, commands and optional integrations are retained. The 4.0 package migration changes Java fully-qualified class names; third-party Java integrations must update imports and recompile. The release version is 4.0. It is published as a prerelease pending live-server acceptance.
+SmartMenus remains a single shaded Paper plugin JAR, built on MinecraftModulith 0.7.0 from the Oreo Studios Maven repository. Existing YAML paths, permissions, commands and optional integrations are retained. The 4.0 package migration changes Java fully-qualified class names; third-party Java integrations must update imports and recompile. The release version is 4.0. It is published as a regular GitHub release; live-server acceptance remains outstanding.
 
 ## Composition and layers
 

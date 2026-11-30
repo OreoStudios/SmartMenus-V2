@@ -108,7 +108,14 @@ jobs:
             exit 1
           fi
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $tag already exists; preserving it."
+            # The prior v4.0 publication run may have created a prerelease.
+            # Promote that release in place without replacing its verified assets.
+            if [[ "$VERSION" == "4.0" ]] && [[ "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq .isPrerelease)" == "true" ]]; then
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest --notes-file "docs/releases/$VERSION.md"
+              echo "Promoted $tag to a regular release."
+            else
+              echo "Release $tag already exists; preserving it."
+            fi
             exit 0
           fi
           # Refuse to attach a main-branch build to a pre-existing, potentially different tag.
@@ -123,4 +130,4 @@ jobs:
           fi
           gh release create "$tag" "dist/SmartMenus-$VERSION.jar" "dist/SmartMenus-$VERSION.jar.sha256" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "SmartMenus $VERSION" \
-            "${notes[@]}" --prerelease
+            "${notes[@]}" --latest
