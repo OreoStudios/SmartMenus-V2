@@ -1,7 +1,7 @@
 package com.oreo.modulith.animations.api;
 
-import com.oreo.animation.AnimationController;
-import com.oreo.animation.GuiAnimation;
+import com.oreo.modulith.animations.application.playback.AnimationController;
+import com.oreo.modulith.animations.api.model.GuiAnimation;
 import dev.oreo.modulith.core.ModuleApi;
 import java.util.Map;
 import java.util.UUID;

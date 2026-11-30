@@ -1,6 +1,6 @@
 package com.oreo.modulith.editor.api;
 
-import com.oreo.editor.EditorSession;
+import com.oreo.modulith.editor.api.model.EditorSession;
 import dev.oreo.modulith.core.ModuleApi;
 import java.util.UUID;
 

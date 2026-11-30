@@ -1,7 +1,7 @@
 package com.oreo.modulith.core.api;
 
 import com.oreo.SmartMenus;
-import com.oreo.util.MessageManager;
+import com.oreo.modulith.core.api.util.MessageManager;
 import java.util.Objects;
 import java.util.function.Consumer;
 

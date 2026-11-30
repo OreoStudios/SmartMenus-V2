@@ -2,9 +2,9 @@ package com.oreo.modulith.inventory.api.model;
 
 import com.oreo.modulith.pagination.api.model.DynamicSource;
 
-import com.oreo.action.Action;
-import com.oreo.condition.Condition;
-import com.oreo.util.CooldownConfig;
+import com.oreo.modulith.actions.api.execution.Action;
+import com.oreo.modulith.actions.api.conditions.Condition;
+import com.oreo.modulith.storage.api.model.CooldownConfig;
 
 import java.util.Collections;
 import java.util.HashMap;

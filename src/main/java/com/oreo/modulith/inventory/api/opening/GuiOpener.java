@@ -5,8 +5,8 @@ import com.oreo.modulith.inventory.api.model.GuiDefinition;
 import com.oreo.modulith.inventory.api.model.MenuContext;
 
 import com.oreo.SmartMenus;
-import com.oreo.bedrock.BedrockManager;
-import com.oreo.condition.Condition;
+import com.oreo.modulith.bedrock.application.forms.BedrockManager;
+import com.oreo.modulith.actions.api.conditions.Condition;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
@@ -63,10 +63,10 @@ public final class GuiOpener {
             return false;
         }
 
-        com.oreo.bedrock.PaperDialogSender.invalidateNative(player.getUniqueId());
+        com.oreo.modulith.dialogs.infra.paper.PaperDialogSender.invalidateNative(player.getUniqueId());
         if (def.getNativeDialog() != null) {
             try {
-                com.oreo.bedrock.PaperDialogSender.sendNative(plugin, player, def);
+                com.oreo.modulith.dialogs.infra.paper.PaperDialogSender.sendNative(plugin, player, def);
                 String id = def.getId();
                 if (id != null && !id.equals(NavigationManager.peekCurrent(player.getUniqueId()))) {
                     NavigationManager.push(player.getUniqueId(), id);

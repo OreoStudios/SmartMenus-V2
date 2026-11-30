@@ -3,8 +3,8 @@ package com.oreo.modulith.inventory.infra.config;
 
 
 import com.oreo.SmartMenus;
-import com.oreo.animation.AnimationPlaybackMode;
-import com.oreo.animation.GuiAnimation;
+import com.oreo.modulith.animations.api.model.AnimationPlaybackMode;
+import com.oreo.modulith.animations.api.model.GuiAnimation;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.MemoryConfiguration;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +30,7 @@ class AnimationConfigParserTest {
     void setUp() {
         SmartMenus plugin = Mockito.mock(SmartMenus.class);
         Mockito.lenient().when(plugin.getLogger()).thenReturn(Logger.getLogger("AnimationConfigParserTest"));
-        com.oreo.condition.ConditionFactory cf = new com.oreo.condition.ConditionFactory(plugin);
+        com.oreo.modulith.actions.application.conditions.ConditionFactory cf = new com.oreo.modulith.actions.application.conditions.ConditionFactory(plugin);
         ConditionListParser clp = new ConditionListParser(plugin, cf);
         GuiItemParser itemParser = new GuiItemParser(plugin, clp);
         parser = new AnimationConfigParser(plugin, itemParser);

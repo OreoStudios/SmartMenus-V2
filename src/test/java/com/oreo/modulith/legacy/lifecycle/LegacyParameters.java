@@ -1,6 +1,6 @@
 package com.oreo.modulith.legacy.lifecycle;
 
-import com.oreo.script.SmartMenusScriptEngine;
+import com.oreo.modulith.scripting.api.compat.SmartMenusScriptEngine;
 import java.util.Objects;
 import java.util.function.Consumer;
 

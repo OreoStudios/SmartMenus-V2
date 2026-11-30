@@ -1,7 +1,7 @@
 package com.oreo.modulith.core.infra;
 
 import com.oreo.SmartMenus;
-import com.oreo.util.MessageManager;
+import com.oreo.modulith.core.api.util.MessageManager;
 import java.nio.file.Path;
 
 public final class PaperConfigurationAdapter {

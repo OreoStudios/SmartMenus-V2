@@ -1,8 +1,8 @@
 package com.oreo.modulith.converters.infra;
 
-import com.oreo.converter.CommandPanelConverter;
-import com.oreo.converter.DeluxeMenusConverter;
-import com.oreo.converter.ZMenusConverter;
+import com.oreo.modulith.converters.infra.formats.CommandPanelConverter;
+import com.oreo.modulith.converters.infra.formats.DeluxeMenusConverter;
+import com.oreo.modulith.converters.infra.formats.ZMenusConverter;
 import com.oreo.modulith.converters.domain.ConversionFormat;
 import java.io.File;
 import java.io.IOException;

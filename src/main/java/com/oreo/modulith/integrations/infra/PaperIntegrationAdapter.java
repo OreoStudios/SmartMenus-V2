@@ -1,8 +1,8 @@
 package com.oreo.modulith.integrations.infra;
 
 import com.oreo.SmartMenus;
-import com.oreo.items.DefaultItemProvider;
-import com.oreo.items.ItemProvider;
+import com.oreo.modulith.integrations.infra.items.DefaultItemProvider;
+import com.oreo.modulith.integrations.api.items.ItemProvider;
 import com.oreo.modulith.integrations.api.IntegrationApi;
 import com.oreo.modulith.integrations.api.OreoIntegrationReady;
 import org.bukkit.Bukkit;

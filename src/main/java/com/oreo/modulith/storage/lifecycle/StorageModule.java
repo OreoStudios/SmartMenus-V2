@@ -4,7 +4,7 @@ import com.oreo.modulith.storage.api.CooldownStorageApi;
 import com.oreo.modulith.storage.api.StorageParameters;
 import com.oreo.modulith.storage.application.CooldownStorageService;
 import com.oreo.modulith.storage.infra.CooldownProviderFactory;
-import com.oreo.util.CooldownManager;
+import com.oreo.modulith.storage.application.compat.CooldownManager;
 import dev.oreo.modulith.core.MinecraftModule;
 import dev.oreo.modulith.core.ModuleContext;
 import dev.oreo.modulith.core.PluginModule;

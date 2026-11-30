@@ -1,7 +1,7 @@
 package com.oreo.modulith.storage.api;
 
 import com.oreo.SmartMenus;
-import com.oreo.util.CooldownManager;
+import com.oreo.modulith.storage.application.compat.CooldownManager;
 import java.util.Objects;
 import java.util.function.Consumer;
 

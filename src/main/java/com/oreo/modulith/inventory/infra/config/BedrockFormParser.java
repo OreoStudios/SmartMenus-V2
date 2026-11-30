@@ -3,13 +3,13 @@ package com.oreo.modulith.inventory.infra.config;
 
 
 import com.oreo.SmartMenus;
-import com.oreo.action.Action;
-import com.oreo.action.ActionFactory;
-import com.oreo.bedrock.BedrockButton;
-import com.oreo.bedrock.BedrockFormDefinition;
-import com.oreo.bedrock.BedrockFormInput;
-import com.oreo.condition.Condition;
-import com.oreo.util.Ids;
+import com.oreo.modulith.actions.api.execution.Action;
+import com.oreo.modulith.actions.application.execution.ActionFactory;
+import com.oreo.modulith.bedrock.api.model.BedrockButton;
+import com.oreo.modulith.bedrock.api.model.BedrockFormDefinition;
+import com.oreo.modulith.bedrock.api.model.BedrockFormInput;
+import com.oreo.modulith.actions.api.conditions.Condition;
+import com.oreo.modulith.core.api.util.Ids;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 

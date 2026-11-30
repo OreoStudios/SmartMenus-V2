@@ -1,7 +1,7 @@
 package com.oreo.modulith.actions.api;
 
-import com.oreo.action.Action;
-import com.oreo.api.SmartMenusAPI.ConditionParser;
+import com.oreo.modulith.actions.api.execution.Action;
+import com.oreo.modulith.actions.api.extension.SmartMenusAPI.ConditionParser;
 import dev.oreo.modulith.core.ModuleApi;
 import java.util.Map;
 import java.util.function.Function;

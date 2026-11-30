@@ -4,7 +4,7 @@ import com.oreo.modulith.inventory.api.sessions.ChatInputManager.PendingInput;
 import com.oreo.modulith.inventory.application.MenuSessionService;
 import com.oreo.modulith.storage.application.CooldownStorageService;
 import com.oreo.modulith.commands.domain.CommandNames;
-import com.oreo.util.CooldownProvider;
+import com.oreo.modulith.storage.api.provider.CooldownProvider;
 import org.junit.jupiter.api.Test;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;

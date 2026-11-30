@@ -1,9 +1,9 @@
 package com.oreo.modulith.editor.infra;
 
 import com.oreo.SmartMenus;
-import com.oreo.editor.EditorChatListener;
-import com.oreo.editor.EditorListener;
-import com.oreo.editor.EditorManager;
+import com.oreo.modulith.editor.infra.bukkit.EditorChatListener;
+import com.oreo.modulith.editor.infra.bukkit.EditorListener;
+import com.oreo.modulith.editor.infra.bukkit.EditorManager;
 import dev.oreo.modulith.core.LifecycleScope;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;

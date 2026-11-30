@@ -1,7 +1,7 @@
 package com.oreo.modulith.legacy.lifecycle;
 
 import com.oreo.modulith.scripting.api.ScriptingApi;
-import com.oreo.script.SmartMenusScriptEngine;
+import com.oreo.modulith.scripting.api.compat.SmartMenusScriptEngine;
 import dev.oreo.modulith.core.MinecraftModule;
 import dev.oreo.modulith.core.ModuleContext;
 import dev.oreo.modulith.core.PluginModule;

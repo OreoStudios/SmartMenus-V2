@@ -1,6 +1,6 @@
 package com.oreo.modulith.commands.lifecycle;
 
-import com.oreo.command.SmartMenusCommand;
+import com.oreo.modulith.commands.infra.bukkit.SmartMenusCommand;
 import com.oreo.modulith.commands.api.CommandRegistryApi;
 import com.oreo.modulith.commands.api.CommandsParameters;
 import com.oreo.modulith.commands.application.OreoReadyHandler;

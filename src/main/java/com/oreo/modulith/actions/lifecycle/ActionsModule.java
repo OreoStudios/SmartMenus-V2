@@ -1,6 +1,6 @@
 package com.oreo.modulith.actions.lifecycle;
 
-import com.oreo.api.SmartMenusAPI;
+import com.oreo.modulith.actions.api.extension.SmartMenusAPI;
 import com.oreo.modulith.actions.api.ActionParameters;
 import com.oreo.modulith.actions.api.ActionRegistryApi;
 import com.oreo.modulith.actions.api.ActionRegistryFactory;

@@ -1,6 +1,6 @@
 package com.oreo.modulith.inventory.api.sessions;
 
-import com.oreo.action.Action;
+import com.oreo.modulith.actions.api.execution.Action;
 import com.oreo.modulith.inventory.api.MenuSessionApi.ChatInputs;
 import com.oreo.modulith.inventory.api.MenuSessionFactory;
 import java.util.List;

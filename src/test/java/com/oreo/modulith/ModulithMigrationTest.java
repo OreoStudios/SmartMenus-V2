@@ -7,7 +7,7 @@ import com.oreo.modulith.scripting.lifecycle.ScriptingModule;
 import com.oreo.modulith.scripting.api.ScriptingParameters;
 import com.oreo.modulith.scripting.api.ScriptingApi;
 import com.oreo.modulith.scripting.domain.SimpleExpression;
-import com.oreo.script.SmartMenusScriptEngine;
+import com.oreo.modulith.scripting.api.compat.SmartMenusScriptEngine;
 import dev.oreo.modulith.core.ModuleRuntime;
 import dev.oreo.modulith.core.ModulithException;
 import org.junit.jupiter.api.Test;

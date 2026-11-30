@@ -1,6 +1,6 @@
 package com.oreo.modulith.bedrock.lifecycle;
 
-import com.oreo.bedrock.BedrockManager;
+import com.oreo.modulith.bedrock.application.forms.BedrockManager;
 import com.oreo.modulith.bedrock.api.*;
 import dev.oreo.modulith.core.MinecraftModule;
 import dev.oreo.modulith.core.ModuleContext;

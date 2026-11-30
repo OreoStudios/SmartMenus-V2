@@ -1,7 +1,7 @@
 package com.oreo;
 
-import com.oreo.bedrock.BedrockManager;
-import com.oreo.bedrock.PaperDialogSender;
+import com.oreo.modulith.bedrock.application.forms.BedrockManager;
+import com.oreo.modulith.dialogs.infra.paper.PaperDialogSender;
 import com.oreo.modulith.dialogs.api.DialogParameters;
 import com.oreo.modulith.dialogs.lifecycle.DialogsModule;
 import com.oreo.modulith.animations.api.AnimationParameters;
@@ -38,17 +38,17 @@ import com.oreo.modulith.scripting.lifecycle.ScriptingModule;
 import com.oreo.modulith.scripting.api.ScriptingApi;
 import com.oreo.modulith.scripting.api.ScriptingParameters;
 import dev.oreo.modulith.paper.PaperModulith;
-import com.oreo.editor.EditorManager;
-import com.oreo.items.ItemLevelManager;
+import com.oreo.modulith.editor.infra.bukkit.EditorManager;
+import com.oreo.modulith.inventory.application.items.ItemLevelManager;
 import com.oreo.modulith.inventory.infra.rendering.GuiInventoryProvider;
 import com.oreo.modulith.inventory.infra.config.GuiRegistry;
 import com.oreo.modulith.pagination.api.compat.PageManager;
 import com.oreo.modulith.pagination.api.compat.DynamicSourceProvider;
 import com.oreo.modulith.inventory.infra.config.PatternRegistry;
-import com.oreo.items.DefaultItemProvider;
-import com.oreo.items.ItemProvider;
-import com.oreo.script.SmartMenusScriptEngine;
-import com.oreo.util.MessageManager;
+import com.oreo.modulith.integrations.infra.items.DefaultItemProvider;
+import com.oreo.modulith.integrations.api.items.ItemProvider;
+import com.oreo.modulith.scripting.api.compat.SmartMenusScriptEngine;
+import com.oreo.modulith.core.api.util.MessageManager;
 import fr.minuskube.inv.InventoryManager;
 import org.bstats.bukkit.Metrics;
 import org.bstats.charts.SimplePie;
@@ -73,7 +73,7 @@ public class SmartMenus extends JavaPlugin {
     private EditorManager editorManager;
     private BedrockManager bedrockManager;
     private ItemLevelManager itemLevelManager;
-    private com.oreo.util.CooldownManager cooldownManager;
+    private com.oreo.modulith.storage.application.compat.CooldownManager cooldownManager;
 
     private CommandRegistryApi commandRegistry;
 
@@ -251,7 +251,7 @@ public class SmartMenus extends JavaPlugin {
     public EditorManager getEditorManager() { return editorManager; }
     public BedrockManager getBedrockManager() { return bedrockManager; }
     public ItemLevelManager getItemLevelManager() { return itemLevelManager; }
-    public com.oreo.util.CooldownManager getCooldownManager() { return cooldownManager; }
+    public com.oreo.modulith.storage.application.compat.CooldownManager getCooldownManager() { return cooldownManager; }
 
     public void reloadGuis() {
         messageManager.reload();

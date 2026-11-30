@@ -8,12 +8,12 @@ import com.oreo.modulith.inventory.domain.SlotParser;
 
 
 import com.oreo.SmartMenus;
-import com.oreo.action.Action;
-import com.oreo.action.ActionFactory;
-import com.oreo.bedrock.BedrockFormDefinition;
-import com.oreo.condition.Condition;
-import com.oreo.condition.ConditionFactory;
-import com.oreo.util.CooldownConfig;
+import com.oreo.modulith.actions.api.execution.Action;
+import com.oreo.modulith.actions.application.execution.ActionFactory;
+import com.oreo.modulith.bedrock.api.model.BedrockFormDefinition;
+import com.oreo.modulith.actions.api.conditions.Condition;
+import com.oreo.modulith.actions.application.conditions.ConditionFactory;
+import com.oreo.modulith.storage.api.model.CooldownConfig;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.inventory.InventoryType;
@@ -275,7 +275,7 @@ public class GuiRegistry {
             bedrockAutoConvert = false;
         }
 
-        com.oreo.bedrock.NativeDialogDefinition nativeDialog = null;
+        com.oreo.modulith.dialogs.api.model.NativeDialogDefinition nativeDialog = null;
         if ("DIALOG".equalsIgnoreCase(guiSection.getString("type", "")) || guiSection.isConfigurationSection("dialog")) {
             nativeDialog = NativeDialogParser.parse(id, title, guiSection.getConfigurationSection("dialog"), bedrockParser);
         }
@@ -309,7 +309,7 @@ public class GuiRegistry {
             openCooldown = CooldownConfig.parse(cooldownSection, "gui:" + id);
         }
 
-        Map<String, com.oreo.animation.GuiAnimation> animations =
+        Map<String, com.oreo.modulith.animations.api.model.GuiAnimation> animations =
                 animationParser.parse(id, guiSection.getConfigurationSection("animations"));
         if (!animations.isEmpty()) {
             plugin.getLogger().info("  GUI '" + id + "': loaded " + animations.size() + " animation(s): "

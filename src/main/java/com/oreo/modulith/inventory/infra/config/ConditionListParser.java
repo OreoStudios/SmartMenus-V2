@@ -3,8 +3,8 @@ package com.oreo.modulith.inventory.infra.config;
 
 
 import com.oreo.SmartMenus;
-import com.oreo.condition.Condition;
-import com.oreo.condition.ConditionFactory;
+import com.oreo.modulith.actions.api.conditions.Condition;
+import com.oreo.modulith.actions.application.conditions.ConditionFactory;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 

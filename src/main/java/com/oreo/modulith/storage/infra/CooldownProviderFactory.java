@@ -2,10 +2,10 @@ package com.oreo.modulith.storage.infra;
 
 import com.oreo.SmartMenus;
 import com.oreo.modulith.storage.domain.StorageBackend;
-import com.oreo.util.CooldownProvider;
-import com.oreo.util.PDCCooldownProvider;
-import com.oreo.util.RedisCooldownProvider;
-import com.oreo.util.YamlCooldownProvider;
+import com.oreo.modulith.storage.api.provider.CooldownProvider;
+import com.oreo.modulith.storage.infra.providers.PDCCooldownProvider;
+import com.oreo.modulith.storage.infra.providers.RedisCooldownProvider;
+import com.oreo.modulith.storage.infra.providers.YamlCooldownProvider;
 
 /** Existing provider implementations remain compatible with installed configuration. */
 public final class CooldownProviderFactory {

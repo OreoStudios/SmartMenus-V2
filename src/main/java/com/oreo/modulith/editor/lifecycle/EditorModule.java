@@ -1,6 +1,6 @@
 package com.oreo.modulith.editor.lifecycle;
 
-import com.oreo.editor.EditorManager;
+import com.oreo.modulith.editor.infra.bukkit.EditorManager;
 import com.oreo.modulith.editor.api.*;
 import com.oreo.modulith.editor.infra.EditorListeners;
 import dev.oreo.modulith.core.MinecraftModule;

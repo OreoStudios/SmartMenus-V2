@@ -3,7 +3,7 @@ package com.oreo.modulith.core.application;
 import com.oreo.modulith.core.api.CoreConfigurationApi;
 import com.oreo.modulith.core.domain.DefaultGuiResources;
 import com.oreo.modulith.core.infra.PaperConfigurationAdapter;
-import com.oreo.util.MessageManager;
+import com.oreo.modulith.core.api.util.MessageManager;
 import java.nio.file.Path;
 
 public final class CoreConfigurationService implements CoreConfigurationApi {

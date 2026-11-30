@@ -1,6 +1,6 @@
 package com.oreo.modulith.editor.application;
 
-import com.oreo.editor.EditorSession;
+import com.oreo.modulith.editor.api.model.EditorSession;
 import com.oreo.modulith.editor.api.EditorSessions;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;

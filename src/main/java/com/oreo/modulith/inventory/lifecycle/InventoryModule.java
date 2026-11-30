@@ -13,7 +13,7 @@ import com.oreo.modulith.inventory.api.InventoryParameters;
 import com.oreo.modulith.inventory.infra.InventoryResources;
 import com.oreo.modulith.packets.api.PacketRendererApi;
 import com.oreo.modulith.scripting.api.ScriptingApi;
-import com.oreo.script.SmartMenusScriptEngine;
+import com.oreo.modulith.scripting.api.compat.SmartMenusScriptEngine;
 import dev.oreo.modulith.core.MinecraftModule;
 import dev.oreo.modulith.core.ModuleContext;
 import dev.oreo.modulith.core.PluginModule;

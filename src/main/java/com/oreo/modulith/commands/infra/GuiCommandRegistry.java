@@ -6,7 +6,7 @@ import com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions;
 import com.oreo.modulith.commands.api.CommandRegistryApi;
 import com.oreo.modulith.commands.domain.CommandNames;
 import com.oreo.modulith.inventory.api.InventoryApi;
-import com.oreo.util.ColorUtil;
+import com.oreo.modulith.core.api.util.ColorUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandMap;

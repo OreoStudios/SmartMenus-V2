@@ -7,11 +7,11 @@ import com.oreo.modulith.pagination.api.model.DynamicSource;
 
 
 import com.oreo.SmartMenus;
-import com.oreo.action.Action;
-import com.oreo.action.ActionFactory;
-import com.oreo.condition.Condition;
-import com.oreo.util.ColorUtil;
-import com.oreo.util.CooldownConfig;
+import com.oreo.modulith.actions.api.execution.Action;
+import com.oreo.modulith.actions.application.execution.ActionFactory;
+import com.oreo.modulith.actions.api.conditions.Condition;
+import com.oreo.modulith.core.api.util.ColorUtil;
+import com.oreo.modulith.storage.api.model.CooldownConfig;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.ArrayList;

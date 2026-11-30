@@ -3,11 +3,11 @@ package com.oreo.modulith.inventory.api.model;
 import com.oreo.modulith.inventory.infra.rendering.GuiInventoryProvider;
 
 import com.oreo.SmartMenus;
-import com.oreo.action.Action;
-import com.oreo.bedrock.BedrockFormDefinition;
-import com.oreo.animation.GuiAnimation;
-import com.oreo.condition.Condition;
-import com.oreo.util.ColorUtil;
+import com.oreo.modulith.actions.api.execution.Action;
+import com.oreo.modulith.bedrock.api.model.BedrockFormDefinition;
+import com.oreo.modulith.animations.api.model.GuiAnimation;
+import com.oreo.modulith.actions.api.conditions.Condition;
+import com.oreo.modulith.core.api.util.ColorUtil;
 import fr.minuskube.inv.InventoryManager;
 import fr.minuskube.inv.SmartInventory;
 import org.bukkit.Bukkit;
@@ -47,7 +47,7 @@ public class GuiDefinition {
     private final Map<Integer, GuiItem> bottomItems;
     private final BedrockFormDefinition bedrockDefinition;
     private final boolean bedrockAutoConvert;
-    private final com.oreo.bedrock.NativeDialogDefinition nativeDialog;
+    private final com.oreo.modulith.dialogs.api.model.NativeDialogDefinition nativeDialog;
     private final List<Condition> openRequirements;
     private final List<Action> openActions;
     private final List<Action> closeActions;
@@ -55,7 +55,7 @@ public class GuiDefinition {
     private final float openSoundVolume;
     private final float openSoundPitch;
     private final BottomInventoryMode bottomInventoryMode;
-    private final com.oreo.util.CooldownConfig openCooldown;
+    private final com.oreo.modulith.storage.api.model.CooldownConfig openCooldown;
     private final Map<String, GuiAnimation> animations;
 
     private GuiDefinition(String id, String title, int rows, Map<Integer, GuiItem> items,
@@ -66,8 +66,8 @@ public class GuiDefinition {
                           BedrockFormDefinition bedrockDefinition, boolean bedrockAutoConvert,
                           List<Condition> openRequirements, List<Action> openActions, List<Action> closeActions,
                           String openSound, float openSoundVolume, float openSoundPitch,
-                          BottomInventoryMode bottomInventoryMode, com.oreo.util.CooldownConfig openCooldown,
-                          Map<String, GuiAnimation> animations, com.oreo.bedrock.NativeDialogDefinition nativeDialog) {
+                          BottomInventoryMode bottomInventoryMode, com.oreo.modulith.storage.api.model.CooldownConfig openCooldown,
+                          Map<String, GuiAnimation> animations, com.oreo.modulith.dialogs.api.model.NativeDialogDefinition nativeDialog) {
         this.id = id;
         this.title = title;
         this.rows = rows;
@@ -107,7 +107,7 @@ public class GuiDefinition {
         private Map<Integer, GuiItem> bottomItems = Collections.emptyMap();
         private BedrockFormDefinition bedrockDefinition = null;
         private boolean bedrockAutoConvert = false;
-        private com.oreo.bedrock.NativeDialogDefinition nativeDialog;
+        private com.oreo.modulith.dialogs.api.model.NativeDialogDefinition nativeDialog;
         private List<Condition> openRequirements = Collections.emptyList();
         private List<Action> openActions = Collections.emptyList();
         private List<Action> closeActions = Collections.emptyList();
@@ -115,7 +115,7 @@ public class GuiDefinition {
         private float openSoundVolume = 1.0f;
         private float openSoundPitch = 1.0f;
         private BottomInventoryMode bottomInventoryMode = BottomInventoryMode.DEFAULT;
-        private com.oreo.util.CooldownConfig openCooldown = null;
+        private com.oreo.modulith.storage.api.model.CooldownConfig openCooldown = null;
         private Map<String, GuiAnimation> animations = Collections.emptyMap();
 
         public Builder(String id, String title) {
@@ -134,7 +134,7 @@ public class GuiDefinition {
         public Builder bottomItems(Map<Integer, GuiItem> bottomItems) { this.bottomItems = bottomItems; return this; }
         public Builder bedrockDefinition(BedrockFormDefinition bedrockDefinition) { this.bedrockDefinition = bedrockDefinition; return this; }
         public Builder bedrockAutoConvert(boolean bedrockAutoConvert) { this.bedrockAutoConvert = bedrockAutoConvert; return this; }
-        public Builder nativeDialog(com.oreo.bedrock.NativeDialogDefinition value) { this.nativeDialog = value; return this; }
+        public Builder nativeDialog(com.oreo.modulith.dialogs.api.model.NativeDialogDefinition value) { this.nativeDialog = value; return this; }
         public Builder openRequirements(List<Condition> openRequirements) { this.openRequirements = openRequirements; return this; }
         public Builder openActions(List<Action> openActions) { this.openActions = openActions; return this; }
         public Builder closeActions(List<Action> closeActions) { this.closeActions = closeActions; return this; }
@@ -142,7 +142,7 @@ public class GuiDefinition {
         public Builder openSoundVolume(float openSoundVolume) { this.openSoundVolume = openSoundVolume; return this; }
         public Builder openSoundPitch(float openSoundPitch) { this.openSoundPitch = openSoundPitch; return this; }
         public Builder bottomInventoryMode(BottomInventoryMode bottomInventoryMode) { this.bottomInventoryMode = bottomInventoryMode; return this; }
-        public Builder openCooldown(com.oreo.util.CooldownConfig openCooldown) { this.openCooldown = openCooldown; return this; }
+        public Builder openCooldown(com.oreo.modulith.storage.api.model.CooldownConfig openCooldown) { this.openCooldown = openCooldown; return this; }
         public Builder animations(Map<String, GuiAnimation> animations) { this.animations = animations; return this; }
 
         public GuiDefinition build() {
@@ -165,7 +165,7 @@ public class GuiDefinition {
     public boolean isUseBottomInventory() { return useBottomInventory; }
     public Map<Integer, GuiItem> getBottomItems() { return Collections.unmodifiableMap(bottomItems); }
     public BedrockFormDefinition getBedrockDefinition() { return bedrockDefinition; }
-    public com.oreo.bedrock.NativeDialogDefinition getNativeDialog() { return nativeDialog; }
+    public com.oreo.modulith.dialogs.api.model.NativeDialogDefinition getNativeDialog() { return nativeDialog; }
     public boolean hasBedrockForm() { return bedrockDefinition != null; }
     public boolean isBedrockAutoConvert() { return bedrockAutoConvert; }
     public List<Condition> getOpenRequirements() { return Collections.unmodifiableList(openRequirements); }
@@ -175,7 +175,7 @@ public class GuiDefinition {
     public float getOpenSoundVolume() { return openSoundVolume; }
     public float getOpenSoundPitch() { return openSoundPitch; }
     public BottomInventoryMode getBottomInventoryMode() { return bottomInventoryMode; }
-    public com.oreo.util.CooldownConfig getOpenCooldown() { return openCooldown; }
+    public com.oreo.modulith.storage.api.model.CooldownConfig getOpenCooldown() { return openCooldown; }
     public Map<String, GuiAnimation> getAnimations() { return Collections.unmodifiableMap(animations); }
     public boolean hasAnimations() { return !animations.isEmpty(); }
     public boolean hasNpcBinding() { return npcId != null; }

@@ -2,7 +2,9 @@ package com.oreo.modulith.inventory.infra.config;
 
 
 
-import com.oreo.bedrock.*;
+import com.oreo.modulith.bedrock.api.model.BedrockButton;
+import com.oreo.modulith.bedrock.api.model.BedrockFormInput;
+import com.oreo.modulith.dialogs.api.model.NativeDialogDefinition;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import java.util.*;

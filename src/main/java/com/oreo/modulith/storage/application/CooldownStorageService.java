@@ -1,7 +1,7 @@
 package com.oreo.modulith.storage.application;
 
 import com.oreo.modulith.storage.api.CooldownStorageApi;
-import com.oreo.util.CooldownProvider;
+import com.oreo.modulith.storage.api.provider.CooldownProvider;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;

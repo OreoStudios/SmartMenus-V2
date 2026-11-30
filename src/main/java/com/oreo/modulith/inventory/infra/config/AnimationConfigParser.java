@@ -6,9 +6,9 @@ import com.oreo.modulith.inventory.domain.SlotParser;
 
 
 import com.oreo.SmartMenus;
-import com.oreo.animation.AnimationFrame;
-import com.oreo.animation.AnimationPlaybackMode;
-import com.oreo.animation.GuiAnimation;
+import com.oreo.modulith.animations.api.model.AnimationFrame;
+import com.oreo.modulith.animations.api.model.AnimationPlaybackMode;
+import com.oreo.modulith.animations.api.model.GuiAnimation;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.MemoryConfiguration;
 

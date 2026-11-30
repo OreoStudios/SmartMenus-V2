@@ -3,8 +3,8 @@ package com.oreo.modulith.inventory.api;
 import com.oreo.SmartMenus;
 import com.oreo.modulith.inventory.infra.config.GuiRegistry;
 import com.oreo.modulith.inventory.infra.config.PatternRegistry;
-import com.oreo.items.ItemLevelManager;
-import com.oreo.script.SmartMenusScriptEngine;
+import com.oreo.modulith.inventory.application.items.ItemLevelManager;
+import com.oreo.modulith.scripting.api.compat.SmartMenusScriptEngine;
 import fr.minuskube.inv.InventoryManager;
 import java.util.function.Consumer;
 

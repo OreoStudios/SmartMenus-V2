@@ -1,6 +1,6 @@
 # SmartMenus 4.0 — MinecraftModulith architecture
 
-SmartMenus remains a single shaded Paper plugin JAR, built on MinecraftModulith 0.7.0 from the Oreo Studios Maven repository. Existing YAML paths, permissions, commands, public entry points and optional integrations are preserved by compatibility adapters. The development version is 4.0-SNAPSHOT.
+SmartMenus remains a single shaded Paper plugin JAR, built on MinecraftModulith 0.7.0 from the Oreo Studios Maven repository. Existing YAML paths, permissions, commands and optional integrations are retained. The 4.0 package migration changes Java fully-qualified class names; third-party Java integrations must update imports and recompile. The development version is 4.0-SNAPSHOT.
 
 ## Composition and layers
 
@@ -45,10 +45,10 @@ Integration readiness is communicated through the MinecraftModulith event bus: i
 
 The old public script, pagination, animation lookup, navigation, argument and chat-prompt entry points delegate to runtime-owned services. Standalone fallback instances preserve pre-bootstrap behavior, and the bindings are detached on shutdown. Chat inputs and dialog responses are consumed once; a stale response cannot claim a replacement session. Cooldown storage owns exactly one selected backend (YAML, PDC or Redis).
 
-Existing renderer implementations, built-in actions and conditions, GUI definition classes, converter implementations and other legacy public types retain their existing Java package names. They are still invoked by adapters; these packages are not all independently isolated or restartable. Inventory restoration and Folia thread ownership require real-server testing. JavaScript engine availability is unchanged.
+All former standalone SmartMenus implementation packages are now physically located inside their owning module roots. No production Java implementation under com.oreo may remain outside com.oreo.modulith except the plugin entry point. Concrete compatibility APIs keep their behavior, but package names have changed for 4.0. Named interfaces declare source access to shared menu models, action contracts, rendering seams and other required types; uses selectors do not add lifecycle startup edges. Direct calls through the plugin facade and several exported concrete adapter types remain architectural debt. The external SmartInvs scheduler adapter retains its third-party package until its compatibility contract is verified. Inventory restoration and Folia thread ownership require real-server testing. JavaScript engine availability is unchanged.
 
 ## Verification
 
-Run `mvn -B -ntp clean verify` with Java 21. The architecture regression test validates the fourteen annotated production boundaries and their dependency graph. Service tests cover state isolation, callback claims, startup/failed-start cleanup, storage shutdown and compatibility behavior. CI also inspects the shaded JAR for the runtime, all fourteen module boundaries and lifecycle classes, and rejects production leakage of the legacy test fixture.
+Run `mvn -B -ntp clean verify` with Java 21. The architecture regression test validates the fourteen annotated production boundaries and their dependency graph. Service tests cover state isolation, callback claims, startup/failed-start cleanup, storage shutdown and compatibility behavior. CI also inspects the shaded JAR for the runtime, all fourteen module boundaries and lifecycle classes, and rejects production leakage of the legacy test fixture or any former standalone package. CI also checks source ownership.
 
 Before a production release, test real Paper and Folia startup/shutdown, menu open/close and inventory restoration, native dialogs, Geyser/Floodgate, optional PacketEvents and dependency-present/absent cases, storage backends, converters, animations, editor and reload. The Maven suite does not establish those live-server guarantees or certify independent hot restart of every module.

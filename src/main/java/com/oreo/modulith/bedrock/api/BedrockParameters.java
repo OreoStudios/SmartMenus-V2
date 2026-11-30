@@ -1,7 +1,7 @@
 package com.oreo.modulith.bedrock.api;
 
 import com.oreo.SmartMenus;
-import com.oreo.bedrock.BedrockManager;
+import com.oreo.modulith.bedrock.application.forms.BedrockManager;
 import java.util.Objects;
 import java.util.function.Consumer;
 
