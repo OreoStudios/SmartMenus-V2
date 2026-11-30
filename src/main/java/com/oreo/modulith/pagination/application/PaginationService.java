@@ -13,8 +13,11 @@ public final class PaginationService implements PaginationApi {
         return state == null ? 0 : state.getOrDefault(menu, 0);
     }
     @Override public void setPage(UUID viewer, String menu, int page) {
-        pages.computeIfAbsent(viewer, ignored -> new ConcurrentHashMap<>())
-                .put(menu, new PageIndex(page).value());
+        pages.compute(viewer, (id, state) -> {
+            Map<String, Integer> current = state == null ? new ConcurrentHashMap<>() : state;
+            current.put(menu, new PageIndex(page).value());
+            return current;
+        });
     }
     @Override public void resetPage(UUID viewer, String menu) {
         pages.computeIfPresent(viewer, (id, state) -> {
