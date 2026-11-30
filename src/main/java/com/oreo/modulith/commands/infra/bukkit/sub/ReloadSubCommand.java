@@ -28,6 +28,6 @@ public class ReloadSubCommand extends SubCommand {
     public void execute(CommandSender sender, String[] args) {
         plugin.reloadGuis();
         msg(sender, "&a✔ Smart Menus reloaded successfully!");
-        msg(sender, "&7Loaded &f" + plugin.getGuiRegistry().getGuiIds().size() + " &7GUI(s)");
+        msg(sender, "&7Loaded &f" + plugin.getInventoryApi().ids().size() + " &7GUI(s)");
     }
 }
