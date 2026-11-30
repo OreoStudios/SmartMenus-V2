@@ -33,9 +33,10 @@ public final class InventoryResources {
             plugin.saveResource("item_upgrades/sword_upgrade.yml", true);
         levels.reload();
         for (Listener listener : new Listener[] {new PlayerQuitListener(), new PlayerDeathListener(),
-                new ChatInputListener(plugin), new BottomInventoryListener(plugin), new InputSlotListener(plugin)}) {
+                new ChatInputListener(plugin), new BottomInventoryListener(plugin), new InputSlotListener(plugin), new InventoryCloseListener(plugin)}) {
             context.platform(PaperPlatform.class).registerListener(context, listener);
         }
+        OptionalNpcListener.register(plugin, context, registry);
         return new InventoryService(plugin, registry);
     }
 

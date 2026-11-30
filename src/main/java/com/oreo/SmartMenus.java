@@ -31,25 +31,21 @@ import com.oreo.modulith.bedrock.api.BedrockParameters;
 import com.oreo.modulith.converters.lifecycle.ConvertersModule;
 import com.oreo.modulith.converters.api.ConversionParameters;
 import com.oreo.modulith.converters.api.ConversionApi;
-import com.oreo.modulith.commands.CommandsModule;
+import com.oreo.modulith.commands.lifecycle.CommandsModule;
+import com.oreo.modulith.commands.api.CommandsParameters;
+import com.oreo.modulith.commands.api.CommandRegistryApi;
 import com.oreo.modulith.scripting.lifecycle.ScriptingModule;
 import com.oreo.modulith.scripting.api.ScriptingApi;
 import com.oreo.modulith.scripting.api.ScriptingParameters;
 import dev.oreo.modulith.paper.PaperModulith;
 import com.oreo.editor.EditorManager;
 import com.oreo.items.ItemLevelManager;
-import com.oreo.util.SmartScheduler;
-import com.oreo.gui.GuiOpener;
-import com.oreo.gui.GuiOpener.OpenOptions;
-import com.oreo.util.ColorUtil;
-import com.oreo.gui.GuiDefinition;
 import com.oreo.gui.GuiInventoryProvider;
 import com.oreo.gui.GuiRegistry;
 import com.oreo.gui.PageManager;
 import com.oreo.gui.PatternRegistry;
 import com.oreo.items.DefaultItemProvider;
 import com.oreo.items.ItemProvider;
-import com.oreo.listener.NPCInteractListener;
 import com.oreo.script.SmartMenusScriptEngine;
 import com.oreo.util.MessageManager;
 import fr.minuskube.inv.InventoryManager;
@@ -57,21 +53,11 @@ import org.bstats.bukkit.Metrics;
 import org.bstats.charts.SimplePie;
 import org.bstats.charts.SingleLineChart;
 import org.bukkit.Bukkit;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandMap;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.event.server.PluginEnableEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.lang.reflect.Field;
 import java.util.*;
-import java.util.logging.Level;
 
-public class SmartMenus extends JavaPlugin implements Listener {
+public class SmartMenus extends JavaPlugin {
 
     private PaperModulith modulith;
     private ConversionApi conversionApi;
@@ -88,8 +74,7 @@ public class SmartMenus extends JavaPlugin implements Listener {
     private ItemLevelManager itemLevelManager;
     private com.oreo.util.CooldownManager cooldownManager;
 
-    private final List<String> registeredCommands = new ArrayList<>();
-    private boolean oreoHooked = false;
+    private CommandRegistryApi commandRegistry;
 
     @Override
     public void onEnable() {
@@ -128,8 +113,9 @@ public class SmartMenus extends JavaPlugin implements Listener {
                         (parameters, context) -> new InventoryModule(parameters,
                                 context.services().require(PacketRendererApi.class), context.services().require(ScriptingApi.class),
                                 context.services().require(CoreConfigurationApi.class)))
-                .functor(CommandsModule.class, new CommandsModule.Parameters(this, this::enableCommands, this::disableCommands),
-                        (parameters, context) -> new CommandsModule(parameters))
+                .functor(CommandsModule.class, new CommandsParameters(this, registry -> commandRegistry = registry, this::enableCommands, this::disableCommands),
+                        (parameters, context) -> new CommandsModule(parameters,
+                                context.services().require(InventoryApi.class), context.services().require(IntegrationApi.class)))
                 .start();
     }
 
@@ -150,9 +136,6 @@ public class SmartMenus extends JavaPlugin implements Listener {
         printBanner();
         getLogger().info(messageManager.getMessage("loading.item_provider"));
 
-        registerGuiCommands();
-        getLogger().info("Registering GUI commands...");
-        registerNPCListener();
 
         getLogger().info(messageManager.getMessage("loading.enabled"));
         getLogger().info(messageManager.getMessage("loading.oreo_currencies"));
@@ -167,9 +150,6 @@ public class SmartMenus extends JavaPlugin implements Listener {
             getLogger().info(messageManager.getMessage("loading.modelednpcs"));
         }
 
-        getServer().getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
-
-        SmartScheduler.runTask(this, this::hookOreoEssentialsIfPresent);
     }
 
     @Override
@@ -184,26 +164,7 @@ public class SmartMenus extends JavaPlugin implements Listener {
     }
 
     private void disableCommands() {
-        unregisterGuiCommands();
-        org.bukkit.event.HandlerList.unregisterAll((Listener) this);
-        getServer().getMessenger().unregisterOutgoingPluginChannel(this, "BungeeCord");
-        registeredCommands.clear();
-        oreoHooked = false;
         getLogger().info("Smart Menus disabled");
-    }
-
-    @EventHandler
-    public void onInventoryClose(InventoryCloseEvent event) {
-        if (event.getPlayer() instanceof Player player) {
-            GuiInventoryProvider.handleClose(this, player);
-        }
-    }
-
-    @EventHandler
-    public void onPluginEnable(PluginEnableEvent e) {
-        if (e.getPlugin().getName().equalsIgnoreCase("OreoEssentials")) {
-            hookOreoEssentialsIfPresent();
-        }
     }
 
     private void printBanner() {
@@ -259,28 +220,6 @@ public class SmartMenus extends JavaPlugin implements Listener {
         }
     }
 
-    private void hookOreoEssentialsIfPresent() {
-        if (oreoHooked) return;
-
-        if (Bukkit.getPluginManager().getPlugin("OreoEssentials") == null) {
-            return;
-        }
-
-        oreoHooked = true;
-        getLogger().info("Detected OreoEssentials. Enabling Oreo hooks...");
-
-        if (integrationApi != null) {
-            integrationApi.reloadHooks();
-        } else if (itemProvider instanceof DefaultItemProvider provider) {
-            provider.reloadHooks();
-        }
-
-        guiRegistry.reload();
-        unregisterGuiCommands();
-        registeredCommands.clear();
-        registerGuiCommands();
-    }
-
     public ConversionApi getConversionApi() { return conversionApi; }
     public InventoryApi getInventoryApi() { return inventoryApi; }
 
@@ -324,14 +263,14 @@ public class SmartMenus extends JavaPlugin implements Listener {
 
         patternRegistry.reload();
 
-        unregisterGuiCommands();
-        registeredCommands.clear();
+        if (commandRegistry != null) commandRegistry.unregisterAll();
 
-        guiRegistry.reload();
+        if (inventoryApi != null) inventoryApi.reload();
+        else guiRegistry.reload();
 
         if (itemLevelManager != null) itemLevelManager.reload();
 
-        registerGuiCommands();
+        if (commandRegistry != null) commandRegistry.registerAll();
 
         Map<String, String> replacements = new HashMap<>();
         replacements.put("count", String.valueOf(guiRegistry.getGuiIds().size()));
@@ -339,241 +278,4 @@ public class SmartMenus extends JavaPlugin implements Listener {
         getLogger().info(messageManager.getMessage("general.reload.gui_count", replacements));
     }
 
-    private void registerNPCListener() {
-        if (Bukkit.getPluginManager().getPlugin("ModeledNPCs") == null) {
-            return;
-        }
-
-        try {
-            getServer().getPluginManager().registerEvents(new NPCInteractListener(this), this);
-
-            int npcBoundGuis = 0;
-            for (String guiId : guiRegistry.getGuiIds()) {
-                GuiDefinition definition = guiRegistry.getGui(guiId);
-                if (definition != null && definition.hasNpcBinding()) {
-                    npcBoundGuis++;
-                }
-            }
-
-            if (npcBoundGuis > 0) {
-                Map<String, String> replacements = new HashMap<>();
-                replacements.put("count", String.valueOf(npcBoundGuis));
-                getLogger().info(messageManager.getMessage("loading.npc_listener", replacements));
-            }
-        } catch (Exception e) {
-            Map<String, String> replacements = new HashMap<>();
-            replacements.put("error", e.getMessage());
-            getLogger().warning(messageManager.getMessage("errors.npc_listener_register_failed", replacements));
-        }
-    }
-
-    private void registerGuiCommands() {
-        try {
-            CommandMap commandMap = getCommandMap();
-            Map<String, Command> knownCommands = getKnownCommands(commandMap);
-
-            for (String guiId : guiRegistry.getGuiIds()) {
-                GuiDefinition definition = guiRegistry.getGui(guiId);
-                if (definition == null || definition.getCommands().isEmpty()) continue;
-
-                List<String> normalized = normalizeCommands(definition.getCommands());
-                if (normalized.isEmpty()) continue;
-
-                List<String> safeNames = new ArrayList<>();
-                for (String name : normalized) {
-                    String key = name.toLowerCase(Locale.ENGLISH);
-                    Command existing = knownCommands.get(key);
-                    if (existing != null && !knownCommands.containsKey("smartmenus:" + key)) {
-                        getLogger().warning("Skipping command '/" + name
-                                + "' for GUI '" + guiId
-                                + "' — already registered by another plugin and will NOT be overridden.");
-                        continue;
-                    }
-                    safeNames.add(name);
-                }
-
-                if (safeNames.isEmpty()) {
-                    getLogger().warning("GUI '" + guiId
-                            + "' has no available command names — all aliases conflict with other plugins.");
-                    continue;
-                }
-
-                String primary = safeNames.get(0);
-                List<String> aliases = safeNames.size() > 1
-                        ? new ArrayList<>(safeNames.subList(1, safeNames.size()))
-                        : Collections.emptyList();
-
-                Command cmd = new Command(primary) {
-                    @Override
-                    public boolean execute(CommandSender sender, String label, String[] args) {
-                        if (!(sender instanceof Player)) {
-                            messageManager.send(sender, "general.player_only");
-                            return true;
-                        }
-
-                        Player player = (Player) sender;
-
-                        if (!player.hasPermission("smartmenus.command." + guiId)
-                                && !player.hasPermission("ogui.command." + guiId)) {
-                            messageManager.send(player, "general.no_permission");
-                            return true;
-                        }
-
-                        // Optional target player: "/<cmd> <player>" opens the menu for the sender
-                        // (the viewer) while displaying the named player's data (the target).
-                        // Data sources such as PLAYER_ENDERCHEST then resolve against the target.
-                        Player target = null;
-                        if (args.length > 1) {
-                            player.sendMessage(ColorUtil.color("&cUsage: &f/" + label + " [player]"));
-                            return true;
-                        }
-                        if (args.length == 1) {
-                            target = Bukkit.getPlayerExact(args[0]);
-                            if (target == null) {
-                                player.sendMessage(ColorUtil.color("&cThat player is not online: &f" + args[0]));
-                                return true;
-                            }
-                            if (!target.equals(player)
-                                    && !player.hasPermission("smartmenus.command." + guiId + ".others")
-                                    && !player.hasPermission("smartmenus.command.others")) {
-                                player.sendMessage(ColorUtil.color("&cYou don't have permission to open this menu for another player."));
-                                return true;
-                            }
-                        }
-
-                        GuiOpener.open(SmartMenus.this, player, definition, OpenOptions.checked(), target);
-                        return true;
-                    }
-
-                    @Override
-                    public List<String> tabComplete(CommandSender sender, String alias, String[] args) {
-                        if (args.length == 1 && sender instanceof Player p
-                                && (p.hasPermission("smartmenus.command." + guiId + ".others")
-                                    || p.hasPermission("smartmenus.command.others"))) {
-                            String prefix = args[0].toLowerCase(Locale.ENGLISH);
-                            List<String> names = new ArrayList<>();
-                            for (Player online : Bukkit.getOnlinePlayers()) {
-                                if (online.getName().toLowerCase(Locale.ENGLISH).startsWith(prefix)) {
-                                    names.add(online.getName());
-                                }
-                            }
-                            return names;
-                        }
-                        return Collections.emptyList();
-                    }
-                };
-
-                cmd.setAliases(new ArrayList<>(aliases));
-                cmd.setDescription("Opens the " + definition.getTitle() + " menu");
-                cmd.setPermission("smartmenus.command." + guiId);
-
-                forceUnregisterNames(knownCommands, primary, aliases);
-
-                cmd.register(commandMap);
-
-                knownCommands.put(primary.toLowerCase(Locale.ENGLISH), cmd);
-                knownCommands.put(("smartmenus:" + primary).toLowerCase(Locale.ENGLISH), cmd);
-                registeredCommands.add(primary);
-
-                for (String a : aliases) {
-                    knownCommands.put(a.toLowerCase(Locale.ENGLISH), cmd);
-                    knownCommands.put(("smartmenus:" + a).toLowerCase(Locale.ENGLISH), cmd);
-                    registeredCommands.add(a);
-                }
-
-                Map<String, String> replacements = new HashMap<>();
-                replacements.put("command", primary + (aliases.isEmpty() ? "" : " (aliases: " + String.join(", ", aliases) + ")"));
-                replacements.put("gui", guiId);
-                getLogger().info(messageManager.getMessage("loading.command_registered", replacements));
-            }
-
-        } catch (Exception e) {
-            Map<String, String> replacements = new HashMap<>();
-            replacements.put("error", e.getMessage());
-            getLogger().log(Level.SEVERE, messageManager.getMessage("errors.command_register_failed", replacements), e);
-        }
-    }
-
-    private void unregisterGuiCommands() {
-        try {
-            CommandMap commandMap = getCommandMap();
-            Map<String, Command> knownCommands = getKnownCommands(commandMap);
-
-            for (String cmdName : registeredCommands) {
-                String key = cmdName.toLowerCase(Locale.ENGLISH);
-                knownCommands.remove(key);
-                knownCommands.remove(("smartmenus:" + key).toLowerCase(Locale.ENGLISH));
-
-                knownCommands.entrySet().removeIf(e ->
-                        e.getKey() != null &&
-                                (e.getKey().equalsIgnoreCase(cmdName) ||
-                                        e.getKey().equalsIgnoreCase("smartmenus:" + cmdName)));
-            }
-
-        } catch (Exception e) {
-            getLogger().log(Level.WARNING, "Failed to unregister GUI commands: " + e.getMessage(), e);
-        }
-    }
-
-    private CommandMap getCommandMap() throws Exception {
-        Class<?> clazz = getServer().getClass();
-        while (clazz != null) {
-            try {
-                Field commandMapField = clazz.getDeclaredField("commandMap");
-                commandMapField.setAccessible(true);
-                return (CommandMap) commandMapField.get(getServer());
-            } catch (NoSuchFieldException e) {
-                clazz = clazz.getSuperclass();
-            }
-        }
-        throw new Exception("Could not find commandMap field in server class hierarchy");
-    }
-
-    @SuppressWarnings("unchecked")
-    private Map<String, Command> getKnownCommands(CommandMap commandMap) throws Exception {
-        Class<?> clazz = commandMap.getClass();
-        while (clazz != null) {
-            try {
-                Field knownCommandsField = clazz.getDeclaredField("knownCommands");
-                knownCommandsField.setAccessible(true);
-                return (Map<String, Command>) knownCommandsField.get(commandMap);
-            } catch (NoSuchFieldException e) {
-                clazz = clazz.getSuperclass();
-            }
-        }
-        throw new Exception("Could not find knownCommands field in CommandMap hierarchy");
-    }
-
-    private List<String> normalizeCommands(List<String> raw) {
-        List<String> out = new ArrayList<>();
-        for (String s : raw) {
-            if (s == null) continue;
-            String v = s.trim();
-            if (v.isEmpty()) continue;
-            if (v.startsWith("/")) v = v.substring(1);
-            v = v.toLowerCase(Locale.ENGLISH);
-            v = v.replaceAll("[^\\p{L}0-9_:\\-]", "");
-            if (!v.isEmpty()) out.add(v);
-        }
-        LinkedHashSet<String> set = new LinkedHashSet<>(out);
-        return new ArrayList<>(set);
-    }
-
-    private void forceUnregisterNames(Map<String, Command> knownCommands, String primary, List<String> aliases) {
-        List<String> all = new ArrayList<>();
-        all.add(primary);
-        all.addAll(aliases);
-
-        for (String name : all) {
-            String key = name.toLowerCase(Locale.ENGLISH);
-
-            knownCommands.remove(key);
-            knownCommands.remove(("smartmenus:" + key).toLowerCase(Locale.ENGLISH));
-
-            knownCommands.entrySet().removeIf(e ->
-                    e.getKey() != null &&
-                            (e.getKey().equalsIgnoreCase(name) ||
-                                    e.getKey().equalsIgnoreCase("smartmenus:" + name)));
-        }
-    }
 }

@@ -4,11 +4,34 @@ import com.oreo.SmartMenus;
 import com.oreo.items.DefaultItemProvider;
 import com.oreo.items.ItemProvider;
 import com.oreo.modulith.integrations.api.IntegrationApi;
+import com.oreo.modulith.integrations.api.OreoIntegrationReady;
+import org.bukkit.Bukkit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 /** Owns the sole item-provider instance used by existing GUI and condition code. */
 public final class PaperIntegrationAdapter implements IntegrationApi {
     private final DefaultItemProvider provider;
-    public PaperIntegrationAdapter(SmartMenus plugin) { provider = new DefaultItemProvider(plugin); }
+    private final SmartMenus plugin;
+    private final Consumer<OreoIntegrationReady> events;
+    private final AtomicBoolean ready = new AtomicBoolean();
+    public PaperIntegrationAdapter(SmartMenus plugin, Consumer<OreoIntegrationReady> events) {
+        this.plugin = plugin;
+        this.events = events;
+        provider = new DefaultItemProvider(plugin);
+    }
+    @Override public void refreshOreoIfPresent() {
+        var oreo = Bukkit.getPluginManager().getPlugin("OreoEssentials");
+        if (oreo == null || !oreo.isEnabled() || !ready.compareAndSet(false, true)) return;
+        try {
+            provider.reloadHooks();
+            plugin.getLogger().info("Detected OreoEssentials. Enabling Oreo hooks...");
+            events.accept(new OreoIntegrationReady(provider.hasOreoEconomy()));
+        } catch (RuntimeException | LinkageError failure) {
+            ready.set(false);
+            throw failure;
+        }
+    }
     @Override public ItemProvider items() { return provider; }
     @Override public void reloadHooks() { provider.reloadHooks(); }
     @Override public boolean hasOreoEconomy() { return provider.hasOreoEconomy(); }

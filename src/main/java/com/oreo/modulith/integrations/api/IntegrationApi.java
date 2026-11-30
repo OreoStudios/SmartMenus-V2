@@ -7,5 +7,6 @@ import dev.oreo.modulith.core.ModuleApi;
 public interface IntegrationApi {
     ItemProvider items();
     void reloadHooks();
+    void refreshOreoIfPresent();
     boolean hasOreoEconomy();
 }

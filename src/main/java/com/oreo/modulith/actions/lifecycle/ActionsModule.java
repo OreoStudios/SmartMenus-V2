@@ -18,5 +18,8 @@ public final class ActionsModule implements MinecraftModule {
         context.lifecycle().onClose(() -> SmartMenusAPI.shutdown(parameters.plugin()));
         context.services().publish(ActionRegistryApi.class, registry);
         SmartMenusAPI.init(parameters.plugin(), registry);
+        var plugin = parameters.plugin();
+        context.lifecycle().onClose(() -> plugin.getServer().getMessenger().unregisterOutgoingPluginChannel(plugin, "BungeeCord"));
+        plugin.getServer().getMessenger().registerOutgoingPluginChannel(plugin, "BungeeCord");
     }
 }

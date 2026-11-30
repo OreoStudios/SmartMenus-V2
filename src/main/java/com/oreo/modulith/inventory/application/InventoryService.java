@@ -16,7 +16,7 @@ public final class InventoryService implements InventoryApi {
         this.registry = registry;
     }
     @Override public GuiDefinition find(String id) { return registry.getGui(id); }
-    @Override public Set<String> ids() { return Set.copyOf(registry.getGuiIds()); }
+    @Override public Set<String> ids() { return java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(registry.getGuiIds())); }
     @Override public boolean open(Player viewer, GuiDefinition menu, GuiOpener.OpenOptions options, Player target) {
         return GuiOpener.open(plugin, viewer, menu, options, target);
     }

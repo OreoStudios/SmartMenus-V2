@@ -15,7 +15,7 @@ import java.util.Map;
 public class ConditionFactory {
     private final SmartMenus plugin;
 
-    private static java.util.Map<String, com.oreo.api.SmartMenusAPI.ConditionParser> customRegistry = null;
+    private static volatile java.util.Map<String, com.oreo.api.SmartMenusAPI.ConditionParser> customRegistry = null;
 
     public static void setCustomRegistry(java.util.Map<String, com.oreo.api.SmartMenusAPI.ConditionParser> registry) {
         customRegistry = registry;
@@ -207,8 +207,9 @@ public class ConditionFactory {
 
                 default:
 
-                    if (customRegistry != null) {
-                        com.oreo.api.SmartMenusAPI.ConditionParser factory = customRegistry.get(type.toUpperCase(Locale.ROOT));
+                    var registry = customRegistry;
+                    if (registry != null) {
+                        com.oreo.api.SmartMenusAPI.ConditionParser factory = registry.get(type.toUpperCase(Locale.ROOT));
                         if (factory != null) {
                             try {
                                 return factory.parse(plugin, section);
