@@ -73,12 +73,15 @@ public class ConditionFactory {
                 case "MONEY":
                     return new VaultMoneyCondition(plugin, section.getDouble("amount", 0.0));
 
+                case "OESSENTIALS_CURRENCY":
                 case "OREO_CURRENCY":
                 case "CURRENCY":
                     return new OreoCurrencyCondition(plugin,
                             section.getString("currency"),
                             section.getDouble("amount", 0.0));
 
+                case "OESSENTIALS_WARPS":
+                case "OESSENTIALS_WARP":
                 case "OREO_WARPS":
                 case "OREO_WARP":
                 case "WARPS":
@@ -88,6 +91,8 @@ public class ConditionFactory {
                             section.getBoolean("check_exists", true),
                             section.getBoolean("check_permission", false));
 
+                case "OESSENTIALS_WARPS_LOCATION":
+                case "OESSENTIALS_WARP_LOCATION":
                 case "OREO_WARPS_LOCATION":
                 case "OREO_WARP_LOCATION":
                 case "WARP_LOCATION":
