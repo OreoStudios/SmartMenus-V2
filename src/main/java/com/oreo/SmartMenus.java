@@ -1,6 +1,10 @@
 package com.oreo;
 
 import com.oreo.bedrock.BedrockManager;
+import com.oreo.modulith.animations.api.AnimationParameters;
+import com.oreo.modulith.animations.lifecycle.AnimationsModule;
+import com.oreo.modulith.pagination.api.PaginationParameters;
+import com.oreo.modulith.pagination.lifecycle.PaginationModule;
 import com.oreo.modulith.editor.EditorModule;
 import com.oreo.modulith.core.CoreModule;
 import com.oreo.modulith.storage.StorageModule;
@@ -87,6 +91,10 @@ public class SmartMenus extends JavaPlugin implements Listener {
                         (parameters, context) -> new EditorModule(parameters))
                 .functor(BedrockModule.class, new BedrockModule.Parameters(this, manager -> bedrockManager = manager),
                         (parameters, context) -> new BedrockModule(parameters))
+                .functor(AnimationsModule.class, new AnimationParameters(GuiInventoryProvider::bindAnimationSessions),
+                        (parameters, context) -> new AnimationsModule(parameters))
+                .functor(PaginationModule.class, new PaginationParameters(PageManager::bind),
+                        (parameters, context) -> new PaginationModule(parameters))
                 .functor(LegacyMenusModule.class, new LegacyParameters(this::enableLegacy, this::disableLegacy),
                         (parameters, context) -> new LegacyMenusModule(
                                 parameters, context.services().require(ScriptingApi.class)))
