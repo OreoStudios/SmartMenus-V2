@@ -27,7 +27,7 @@ The 4.0 development branch uses [MinecraftModulith](https://github.com/OreoStudi
 - **Item level system** — upgrade items through configurable tiers
 - **Script engine** — run custom scripts inside conditions and actions
 - **NPC binding** — open GUIs when players interact with ModeledNPCs
-- **Soft dependencies** — Vault, PlaceholderAPI, WorldGuard, LuckPerms, ItemsAdder, Nexo, OreoEssentials, ModeledNPCs, PacketEvents
+- **Soft dependencies** — Vault, PlaceholderAPI, WorldGuard, LuckPerms, ItemsAdder, Nexo, OEssentials (legacy OreoEssentials fallback), ModeledNPCs, PacketEvents
 
 ## Commands
 
@@ -336,3 +336,24 @@ Output: `target/SmartMenus-VERSION.jar`
 
 
 GitHub Actions runs the Maven tests and verifies the shaded plugin JAR on pushes and pull requests. Successful builds upload a downloadable Actions artifact. On a successful main-branch build with a new Maven version (or matching version tag), the workflow publishes the JAR and SHA-256 checksum as a GitHub prerelease. Existing releases are never overwritten. Bump the Maven version for a new release; plugin metadata is populated from it at build time.
+
+
+### OEssentials integration
+
+SmartMenus 4.0 supports the current [OEssentials public API](https://github.com/OreoStudios/OEssentials) through Bukkit's service registry, without bundling its implementation. Old OreoEssentials installations are discovered as a fallback when OEssentials is not enabled. Existing menu YAML is compatible:
+
+```yaml
+conditions:
+  - type: OESSENTIALS_CURRENCY # also OREO_CURRENCY / CURRENCY
+    currency: gems
+    amount: 100
+  - type: OESSENTIALS_WARPS # also OREO_WARPS / WARP
+    warp: vip
+    check_exists: true
+    check_permission: true
+  - type: OESSENTIALS_WARPS_LOCATION # also OREO_WARPS_LOCATION / AT_WARP
+    warp: spawn
+    radius: 10.0
+```
+
+All currency payments are asynchronous: rewards execute only after the provider reports success. View requirements use a short-lived display snapshot; open requirements and purchases read fresh data. Warp proximity is horizontal and requires a matching loaded world. The modern warp API does not expose the exact permission node; the permission result itself is still enforced. Vault remains optional for custom currencies and warps. Live-server validation and upstream currency persistence guarantees are separate from SmartMenus' automated tests.
