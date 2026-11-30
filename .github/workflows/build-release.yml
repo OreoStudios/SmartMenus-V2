@@ -90,6 +90,7 @@ jobs:
       group: release-${{ needs.build.outputs.version }}
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: SmartMenus-${{ needs.build.outputs.version }}
@@ -116,6 +117,10 @@ jobs:
             exit 1
           fi
           (cd dist && sha256sum -c "SmartMenus-$VERSION.jar.sha256")
+          notes=(--generate-notes)
+          if [[ -f "docs/releases/$VERSION.md" ]]; then
+            notes=(--notes-file "docs/releases/$VERSION.md")
+          fi
           gh release create "$tag" "dist/SmartMenus-$VERSION.jar" "dist/SmartMenus-$VERSION.jar.sha256" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "SmartMenus $VERSION" \
-            --generate-notes --prerelease
+            "${notes[@]}" --prerelease
