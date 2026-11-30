@@ -2,6 +2,8 @@ package com.oreo.bedrock;
 
 import com.oreo.SmartMenus;
 import com.oreo.gui.ArgManager;
+import com.oreo.modulith.dialogs.api.DialogSessions;
+import com.oreo.modulith.dialogs.api.DialogSessionFactory;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.dialog.DialogResponseView;
 import io.papermc.paper.registry.data.dialog.ActionButton;
@@ -32,10 +34,16 @@ public final class PaperDialogSender {
     private static final ClickCallback.Options CALLBACK_OPTIONS =
             ClickCallback.Options.builder().uses(ClickCallback.UNLIMITED_USES).build();
 
-    private static final Map<java.util.UUID, java.util.UUID> NATIVE_SESSIONS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile DialogSessions nativeSessions = DialogSessionFactory.create();
+
+    public static void bindNativeSessions(DialogSessions replacement) {
+        DialogSessions previous = nativeSessions;
+        nativeSessions = replacement == null ? DialogSessionFactory.create() : replacement;
+        if (previous != nativeSessions) previous.clear();
+    }
 
     public static void invalidateNative(java.util.UUID playerId) {
-        NATIVE_SESSIONS.remove(playerId);
+        nativeSessions.invalidate(playerId);
     }
 
     public static void sendNative(SmartMenus plugin, Player player, com.oreo.gui.GuiDefinition definition) {
@@ -77,12 +85,13 @@ public final class PaperDialogSender {
         if (config.externalTitle() != null) baseBuilder.externalTitle(nativeComponent(player, config.externalTitle()));
         DialogBase base = baseBuilder.build();
         var session = java.util.UUID.randomUUID();
+        DialogSessions sessions = nativeSessions;
         var sessionArgs = new HashMap<>(ArgManager.getAll(player.getUniqueId()));
         List<ActionButton> buttons = new ArrayList<>();
         for (BedrockButton button : config.buttons()) {
             buttons.add(ActionButton.builder(nativeComponent(player, button.getText()))
                     .action(DialogAction.customClick((response, audience) -> onAudiencePlayer(audience, p -> {
-                        if (!p.getUniqueId().equals(player.getUniqueId()) || !NATIVE_SESSIONS.remove(p.getUniqueId(), session)) return;
+                        if (!p.getUniqueId().equals(player.getUniqueId()) || !sessions.claim(p.getUniqueId(), session)) return;
                         Map<String, String> values = new HashMap<>(sessionArgs);
                         try {
                             for (BedrockFormInput input : config.inputs()) {
@@ -95,12 +104,13 @@ public final class PaperDialogSender {
                                 values.put(input.getKey(), value);
                             }
                         } catch (RuntimeException e) {
+                            sessions.discard(p.getUniqueId(), session);
                             p.sendMessage("Invalid dialog response.");
                             return;
                         }
                         com.oreo.util.SmartScheduler.runTaskForPlayer(plugin, p, () -> {
-                            if (!p.isOnline() || plugin.getGuiRegistry().getGui(definition.getId()) != definition
-                                    || NATIVE_SESSIONS.containsKey(p.getUniqueId())
+                            if (!sessions.complete(p.getUniqueId(), session) || !p.isOnline()
+                                    || plugin.getGuiRegistry() == null || plugin.getGuiRegistry().getGui(definition.getId()) != definition
                                     || !definition.getId().equals(com.oreo.gui.NavigationManager.peekCurrent(p.getUniqueId()))) return;
                             try {
                                 for (var requirement : definition.getOpenRequirements()) {
@@ -124,11 +134,11 @@ public final class PaperDialogSender {
             else builder.type(inst.multiAction(buttons).columns(config.columns()).build());
         });
         player.closeInventory();
-        NATIVE_SESSIONS.put(player.getUniqueId(), session);
+        sessions.open(player.getUniqueId(), session);
         try {
             showDialog(player, dialog);
         } catch (RuntimeException | LinkageError e) {
-            NATIVE_SESSIONS.remove(player.getUniqueId(), session);
+            sessions.discard(player.getUniqueId(), session);
             throw e;
         }
     }
