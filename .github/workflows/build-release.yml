@@ -38,6 +38,15 @@ jobs:
           grep -Fxq 'plugin.yml' target/jar-contents.txt
           grep -Fxq 'com/oreo/SmartMenus.class' target/jar-contents.txt
           grep -q '^com/oreo/libs/bstats/' target/jar-contents.txt
+          grep -Fxq 'dev/oreo/modulith/core/ModuleRuntime.class' target/jar-contents.txt
+          for module in core storage scripting converters editor bedrock animations pagination actions integrations packets dialogs inventory commands; do
+            grep -Fxq "com/oreo/modulith/$module/package-info.class" target/jar-contents.txt
+            grep -Eq "^com/oreo/modulith/$module/lifecycle/[^/]+Module\\.class$" target/jar-contents.txt
+          done
+          if grep -q '^com/oreo/modulith/legacy/' target/jar-contents.txt; then
+            echo "Test-only legacy module leaked into the production JAR" >&2
+            exit 1
+          fi
           unzip -p "$jar" plugin.yml | grep -Fx "version: '$version'"
           (cd target && sha256sum "SmartMenus-$version.jar" > "SmartMenus-$version.jar.sha256")
           echo "version=$version" >> "$GITHUB_OUTPUT"
