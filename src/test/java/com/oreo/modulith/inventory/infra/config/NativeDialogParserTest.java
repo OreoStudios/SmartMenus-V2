@@ -1,4 +1,6 @@
-package com.oreo.gui;
+package com.oreo.modulith.inventory.infra.config;
+
+import com.oreo.gui.*;
 
 import com.oreo.SmartMenus;
 import org.bukkit.configuration.file.YamlConfiguration;

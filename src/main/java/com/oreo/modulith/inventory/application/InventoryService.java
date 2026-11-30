@@ -3,7 +3,7 @@ package com.oreo.modulith.inventory.application;
 import com.oreo.SmartMenus;
 import com.oreo.gui.GuiDefinition;
 import com.oreo.gui.GuiOpener;
-import com.oreo.gui.GuiRegistry;
+import com.oreo.modulith.inventory.infra.config.GuiRegistry;
 import com.oreo.modulith.inventory.api.InventoryApi;
 import org.bukkit.entity.Player;
 import java.util.Set;

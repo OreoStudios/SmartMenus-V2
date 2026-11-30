@@ -1,6 +1,6 @@
 package com.oreo.modulith.inventory.infra;
 
-import com.oreo.gui.GuiRegistry;
+import com.oreo.modulith.inventory.infra.config.GuiRegistry;
 import com.oreo.modulith.inventory.api.InventoryParameters;
 import com.oreo.modulith.core.api.CoreConfigurationApi;
 import com.oreo.modulith.inventory.application.InventoryService;

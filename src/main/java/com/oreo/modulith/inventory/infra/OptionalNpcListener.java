@@ -1,7 +1,7 @@
 package com.oreo.modulith.inventory.infra;
 
 import com.oreo.SmartMenus;
-import com.oreo.gui.GuiRegistry;
+import com.oreo.modulith.inventory.infra.config.GuiRegistry;
 import com.oreo.listener.NPCInteractListener;
 import dev.oreo.modulith.core.ModuleContext;
 import dev.oreo.modulith.paper.PaperPlatform;

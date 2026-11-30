@@ -41,7 +41,7 @@ import dev.oreo.modulith.paper.PaperModulith;
 import com.oreo.editor.EditorManager;
 import com.oreo.items.ItemLevelManager;
 import com.oreo.gui.GuiInventoryProvider;
-import com.oreo.gui.GuiRegistry;
+import com.oreo.modulith.inventory.infra.config.GuiRegistry;
 import com.oreo.gui.PageManager;
 import com.oreo.gui.DynamicSourceProvider;
 import com.oreo.gui.PatternRegistry;

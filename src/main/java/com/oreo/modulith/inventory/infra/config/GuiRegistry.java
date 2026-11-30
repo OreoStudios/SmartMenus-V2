@@ -1,4 +1,6 @@
-package com.oreo.gui;
+package com.oreo.modulith.inventory.infra.config;
+
+import com.oreo.gui.*;
 
 import com.oreo.SmartMenus;
 import com.oreo.action.Action;
@@ -20,6 +22,7 @@ import java.util.logging.Level;
  * {@link GuiItemParser} and {@link BedrockFormParser}; this class handles file discovery and assembles
  * the top-level {@link GuiDefinition}.
  */
+@dev.oreo.modulith.core.ModuleApi("registry")
 public class GuiRegistry {
 
     private final SmartMenus plugin;
