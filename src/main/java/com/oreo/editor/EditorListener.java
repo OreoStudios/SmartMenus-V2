@@ -61,7 +61,7 @@ public class EditorListener implements Listener {
 
         if (session.getOpenInventory() != null && !event.getInventory().equals(session.getOpenInventory())) return;
 
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+        com.oreo.util.SmartScheduler.runTaskLaterForPlayer(plugin, player, () -> {
             EditorSession s = manager.getSession(player.getUniqueId());
             if (s != null && !s.isAwaitingChat() && (s.getOpenInventory() == null || !player.getOpenInventory().getTopInventory().equals(s.getOpenInventory()))) {
                 manager.removeSession(player.getUniqueId());

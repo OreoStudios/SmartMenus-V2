@@ -1,6 +1,9 @@
 package com.oreo.bedrock;
 
 import com.oreo.SmartMenus;
+import com.oreo.modulith.bedrock.api.BedrockApi;
+import com.oreo.modulith.bedrock.api.BedrockIdentity;
+import com.oreo.modulith.bedrock.api.BedrockIdentityFactory;
 import com.oreo.action.Action;
 import com.oreo.condition.Condition;
 import com.oreo.gui.ArgManager;
@@ -16,47 +19,25 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Logger;
 
-public class BedrockManager {
-
-    private static final String FLOODGATE_UUID_PREFIX = "00000000-0000-0000-";
+public class BedrockManager implements BedrockApi {
 
     private final SmartMenus plugin;
     private final Logger log;
 
-    private boolean floodgateEnabled = false;
+    private final BedrockIdentity identity;
 
     public BedrockManager(SmartMenus plugin) {
+        this(plugin, BedrockIdentityFactory.create(plugin));
+    }
+
+    public BedrockManager(SmartMenus plugin, BedrockIdentity identity) {
         this.plugin = plugin;
         this.log = plugin.getLogger();
-        detect();
+        this.identity = java.util.Objects.requireNonNull(identity);
     }
 
-    private void detect() {
-        if (Bukkit.getPluginManager().getPlugin("floodgate") != null) {
-            try {
-                Class.forName("org.geysermc.floodgate.api.FloodgateApi");
-                floodgateEnabled = true;
-                log.info("[SmartMenus] Floodgate detected — using FloodgateApi for Bedrock detection.");
-            } catch (ClassNotFoundException e) {
-                log.warning("[SmartMenus] floodgate plugin present but API class not found; "
-                        + "falling back to UUID-prefix detection.");
-            }
-        }
-
-        log.info("[SmartMenus] Bedrock support active — forms sent via Paper Dialog API "
-                + "(Geyser translates automatically).");
-    }
-
-    public boolean isBedrockPlayer(Player player) {
-        if (floodgateEnabled) {
-            try {
-                return org.geysermc.floodgate.api.FloodgateApi.getInstance()
-                        .isFloodgatePlayer(player.getUniqueId());
-            } catch (Exception e) {
-                log.warning("[SmartMenus] FloodgateApi check failed for " + player.getName() + ": " + e.getMessage());
-            }
-        }
-        return isFloodgateUUID(player.getUniqueId());
+    @Override public boolean isBedrockPlayer(Player player) {
+        return identity.isBedrockPlayer(player);
     }
 
     public boolean openForBedrock(Player player, com.oreo.gui.GuiDefinition definition) {
@@ -225,9 +206,5 @@ public class BedrockManager {
         }
     }
 
-    private static boolean isFloodgateUUID(UUID uuid) {
-        return uuid.toString().startsWith(FLOODGATE_UUID_PREFIX);
-    }
-
-    public boolean isFloodgateEnabled() { return floodgateEnabled; }
+    public boolean isFloodgateEnabled() { return identity.isFloodgateEnabled(); }
 }

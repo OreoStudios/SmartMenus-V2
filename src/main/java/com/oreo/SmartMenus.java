@@ -8,8 +8,10 @@ import com.oreo.modulith.animations.api.AnimationParameters;
 import com.oreo.modulith.animations.lifecycle.AnimationsModule;
 import com.oreo.modulith.pagination.api.PaginationParameters;
 import com.oreo.modulith.pagination.lifecycle.PaginationModule;
-import com.oreo.modulith.editor.EditorModule;
-import com.oreo.modulith.core.CoreModule;
+import com.oreo.modulith.editor.lifecycle.EditorModule;
+import com.oreo.modulith.editor.api.EditorParameters;
+import com.oreo.modulith.core.lifecycle.CoreModule;
+import com.oreo.modulith.core.api.CoreParameters;
 import com.oreo.modulith.actions.ActionsModule;
 import com.oreo.modulith.integrations.IntegrationsModule;
 import com.oreo.modulith.inventory.InventoryModule;
@@ -19,7 +21,8 @@ import com.oreo.modulith.packets.api.PacketParameters;
 import com.oreo.modulith.packets.lifecycle.PacketEventsModule;
 import com.oreo.modulith.storage.lifecycle.StorageModule;
 import com.oreo.modulith.storage.api.StorageParameters;
-import com.oreo.modulith.bedrock.BedrockModule;
+import com.oreo.modulith.bedrock.lifecycle.BedrockModule;
+import com.oreo.modulith.bedrock.api.BedrockParameters;
 import com.oreo.modulith.converters.lifecycle.ConvertersModule;
 import com.oreo.modulith.converters.api.ConversionParameters;
 import com.oreo.modulith.converters.api.ConversionApi;
@@ -86,14 +89,15 @@ public class SmartMenus extends JavaPlugin implements Listener {
         modulith = PaperModulith.builder(this)
                 .functor(ScriptingModule.class, ScriptingParameters.defaults(this),
                         (parameters, context) -> new ScriptingModule(parameters))
-                .functor(CoreModule.class, (Runnable) this::prepareConfiguration, (action, context) -> new CoreModule(action))
+                .functor(CoreModule.class, new CoreParameters(this, manager -> messageManager = manager),
+                        (parameters, context) -> new CoreModule(parameters))
                 .functor(StorageModule.class, new StorageParameters(this, manager -> cooldownManager = manager),
                         (parameters, context) -> new StorageModule(parameters))
                 .functor(ConvertersModule.class, new ConversionParameters(getDataFolder().toPath(), service -> conversionApi = service),
                         (parameters, context) -> new ConvertersModule(parameters))
-                .functor(EditorModule.class, new EditorModule.Parameters(this, manager -> editorManager = manager),
+                .functor(EditorModule.class, new EditorParameters(this, manager -> editorManager = manager),
                         (parameters, context) -> new EditorModule(parameters))
-                .functor(BedrockModule.class, new BedrockModule.Parameters(this, manager -> bedrockManager = manager),
+                .functor(BedrockModule.class, new BedrockParameters(this, manager -> bedrockManager = manager),
                         (parameters, context) -> new BedrockModule(parameters))
                 .functor(AnimationsModule.class, new AnimationParameters(GuiInventoryProvider::bindAnimationSessions),
                         (parameters, context) -> new AnimationsModule(parameters))
@@ -114,19 +118,6 @@ public class SmartMenus extends JavaPlugin implements Listener {
                 .functor(CommandsModule.class, new CommandsModule.Parameters(this, this::enableCommands, this::disableCommands),
                         (parameters, context) -> new CommandsModule(parameters))
                 .start();
-    }
-
-    private void prepareConfiguration() {
-        saveDefaultConfig();
-        reloadConfig();
-
-        saveResource("lang.yml", false);
-        messageManager = new MessageManager(this);
-
-        if (getConfig().getBoolean("regenerate-default-guis", true)) {
-            saveDefaultGuiFiles();
-        }
-
     }
 
     private void enableCommands() {
@@ -166,65 +157,6 @@ public class SmartMenus extends JavaPlugin implements Listener {
         getServer().getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
 
         SmartScheduler.runTask(this, this::hookOreoEssentialsIfPresent);
-    }
-
-    private void saveDefaultGuiFiles() {
-        String[] defaults = {
-
-            "guis/vault_shop/vault_shop.yml",
-
-            "guis/xp/xp_shop.yml",
-            "guis/xp/xp_points_shop.yml",
-
-            "guis/oreoessentials/gems_shop.yml",
-            "guis/oreoessentials/warp_shop.yml",
-            "guis/oreoessentials/warp_location_shop.yml",
-
-            "guis/item_trade/item_trade.yml",
-            "guis/custom_model_shop/custom_model_shop.yml",
-
-            "guis/itemsadder_shop/itemsadder_shop.yml",
-            "guis/nexo_shop/nexo_shop.yml",
-
-            "guis/vip_shop/vip_shop.yml",
-            "guis/rank_upgrade/rank_upgrade.yml",
-
-            "guis/placeholder_shop/placeholder_shop.yml",
-            "guis/region_shop/region_shop.yml",
-            "guis/weather_shop/weather_shop.yml",
-            "guis/world_shop/world_shop.yml",
-
-            "guis/modelednpcs/npc_shop.yml",
-            "guis/modelednpcs/quest_board.yml",
-
-            "guis/color_demo/color_demo.yml",
-            "guis/ultimate_shop/ultimate_shop.yml",
-            "guis/item_catalog/item_catalog.yml",
-            "guis/toggle_demo/toggle_demo.yml",
-
-            "guis/navigation_demo/main_hub.yml",
-
-            "guis/dynamic_examples/online_players.yml",
-            "guis/dynamic_examples/world_selector.yml",
-            "guis/dynamic_examples/inv_viewer.yml",
-            "guis/dynamic_examples/sacrifice_altar.yml",
-            "guis/dynamic_examples/full_screen_demo.yml",
-
-            "guis/feature_showcase/showcase_hub.yml",
-            "guis/feature_showcase/animated_border.yml",
-            "guis/feature_showcase/showcase_pagination.yml",
-            "guis/feature_showcase/showcase_dynamic.yml",
-            "guis/feature_showcase/showcase_switch_input.yml",
-            "guis/feature_showcase/showcase_advanced_conditions.yml",
-
-            "guis/rewards/reward_menu.yml",
-            "guis/dialog_demo/dialog_demo.yml",
-            "guis/rewards/chance_crate.yml",
-        };
-        for (String path : defaults) {
-
-            saveResource(path, true);
-        }
     }
 
     @Override

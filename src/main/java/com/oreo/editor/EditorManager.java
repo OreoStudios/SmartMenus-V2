@@ -1,6 +1,9 @@
 package com.oreo.editor;
 
 import com.oreo.SmartMenus;
+import com.oreo.modulith.editor.api.EditorApi;
+import com.oreo.modulith.editor.api.EditorSessions;
+import com.oreo.modulith.editor.api.EditorSessionFactory;
 import com.oreo.util.ColorUtil;
 import com.oreo.util.Ids;
 import com.oreo.util.SmartScheduler;
@@ -12,20 +15,25 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class EditorManager {
+public class EditorManager implements EditorApi {
 
     private final SmartMenus plugin;
-    private final Map<UUID, EditorSession> sessions = new HashMap<>();
+    private final EditorSessions sessions;
 
     public EditorManager(SmartMenus plugin) {
+        this(plugin, EditorSessionFactory.create());
+    }
+
+    public EditorManager(SmartMenus plugin, EditorSessions sessions) {
         this.plugin = plugin;
+        this.sessions = java.util.Objects.requireNonNull(sessions);
     }
 
     public SmartMenus getPlugin() { return plugin; }
 
     public EditorSession getSession(UUID playerId) { return sessions.get(playerId); }
 
-    public boolean hasSession(UUID playerId) { return sessions.containsKey(playerId); }
+    public boolean hasSession(UUID playerId) { return sessions.get(playerId) != null; }
 
     public void removeSession(UUID playerId) { sessions.remove(playerId); }
 
@@ -36,7 +44,7 @@ public class EditorManager {
             player.sendMessage(ColorUtil.color("&cYou don't have permission to use the GUI editor."));
             return;
         }
-        EditorSession session = sessions.computeIfAbsent(player.getUniqueId(), EditorSession::new);
+        EditorSession session = sessions.getOrCreate(player.getUniqueId());
         session.setScreen(EditorSession.Screen.GUI_LIST);
         session.setListPage(0);
         EditorScreens.openGuiList(plugin, player, session);
