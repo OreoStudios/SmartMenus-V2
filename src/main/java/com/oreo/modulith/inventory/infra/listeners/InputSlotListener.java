@@ -70,8 +70,8 @@ public class InputSlotListener implements Listener {
 
         com.oreo.modulith.storage.api.model.CooldownConfig cooldown = guiItem.getCooldown();
         if (cooldown != null && cooldown.isEnabled()
-                && plugin.getCooldownManager() != null
-                && !plugin.getCooldownManager().tryUse(player, cooldown)) {
+                && plugin.getCooldownGate() != null
+                && !plugin.getCooldownGate().tryUse(player, cooldown)) {
             event.setCancelled(true);
             return;
         }
@@ -115,8 +115,8 @@ public class InputSlotListener implements Listener {
 
             com.oreo.modulith.storage.api.model.CooldownConfig cooldown = guiItem.getCooldown();
             if (cooldown != null && cooldown.isEnabled()
-                    && plugin.getCooldownManager() != null
-                    && !plugin.getCooldownManager().tryUse(player, cooldown)) {
+                    && plugin.getCooldownGate() != null
+                    && !plugin.getCooldownGate().tryUse(player, cooldown)) {
                 event.setCancelled(true);
                 return;
             }

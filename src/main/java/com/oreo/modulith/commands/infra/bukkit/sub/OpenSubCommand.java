@@ -37,15 +37,15 @@ public class OpenSubCommand extends SubCommand {
     public void execute(CommandSender sender, String[] args) {
         if (args.length < 2) {
             msg(sender, "&cUsage: /smartmenus open <id> [player]");
-            msg(sender, "&7Available GUIs: &f" + String.join(", ", plugin.getGuiRegistry().getGuiIds()));
+            msg(sender, "&7Available GUIs: &f" + String.join(", ", plugin.getInventoryApi().ids()));
             return;
         }
 
         String id = args[1];
-        GuiDefinition definition = plugin.getGuiRegistry().getGui(id);
+        GuiDefinition definition = plugin.getInventoryApi().find(id);
         if (definition == null) {
             msg(sender, "&cUnknown GUI id: &f" + id);
-            msg(sender, "&7Available GUIs: &f" + String.join(", ", plugin.getGuiRegistry().getGuiIds()));
+            msg(sender, "&7Available GUIs: &f" + String.join(", ", plugin.getInventoryApi().ids()));
             return;
         }
 
@@ -73,7 +73,7 @@ public class OpenSubCommand extends SubCommand {
     @Override
     public List<String> tabComplete(CommandSender sender, String[] args) {
         if (args.length == 2) {
-            return filter(new ArrayList<>(plugin.getGuiRegistry().getGuiIds()), args[1]);
+            return filter(new ArrayList<>(plugin.getInventoryApi().ids()), args[1]);
         }
         if (args.length == 3) {
             return filter(onlinePlayerNames(), args[2]);

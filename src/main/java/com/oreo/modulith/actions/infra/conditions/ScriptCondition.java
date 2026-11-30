@@ -17,7 +17,7 @@ public class ScriptCondition implements Condition {
 
     @Override
     public boolean check(Player player) {
-        return plugin.getScriptEngine().evalCondition(script, player);
+        return plugin.getScriptingApi().evalCondition(script, player);
     }
 
     @Override

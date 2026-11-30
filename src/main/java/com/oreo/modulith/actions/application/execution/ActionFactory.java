@@ -343,17 +343,17 @@ public class ActionFactory {
         @Override
         public void execute(SmartMenus plugin, Player player, Map<String, String> vars) {
             String id = replaceVars(guiId, player, vars);
-            GuiDefinition def = plugin.getGuiRegistry().getGui(id);
+            GuiDefinition def = plugin.getInventoryApi().find(id);
             if (def == null) {
 
                 String normalizedId = Ids.slugify(id);
                 if (!normalizedId.equals(id)) {
-                    def = plugin.getGuiRegistry().getGui(normalizedId);
+                    def = plugin.getInventoryApi().find(normalizedId);
                 }
             }
             if (def == null) {
                 plugin.getLogger().warning("OPEN_GUI: GUI not found: '" + id
-                        + "'. Known GUIs: " + plugin.getGuiRegistry().getGuiIds());
+                        + "'. Known GUIs: " + plugin.getInventoryApi().ids());
                 return;
             }
             GuiOpener.open(plugin, player, def, OpenOptions.checked());
@@ -373,7 +373,7 @@ public class ActionFactory {
         @Override
         public void execute(SmartMenus plugin, Player player, Map<String, String> vars) {
             String id = replaceVars(guiId, player, vars);
-            GuiDefinition def = plugin.getGuiRegistry().getGui(id);
+            GuiDefinition def = plugin.getInventoryApi().find(id);
             if (def == null) {
                 plugin.getLogger().warning("OPEN_BEDROCK_FORM: GUI not found: " + id);
                 return;
@@ -388,7 +388,7 @@ public class ActionFactory {
         @Override
         public void execute(SmartMenus plugin, Player player, Map<String, String> vars) {
             String id = replaceVars(guiId, player, vars);
-            GuiDefinition def = plugin.getGuiRegistry().getGui(id);
+            GuiDefinition def = plugin.getInventoryApi().find(id);
             if (def == null) {
                 plugin.getLogger().warning("OPEN_BEDROCK_DIALOGUE: GUI not found: " + id);
                 return;
@@ -410,7 +410,7 @@ public class ActionFactory {
                 return;
             }
 
-            GuiDefinition def = plugin.getGuiRegistry().getGui(previous);
+            GuiDefinition def = plugin.getInventoryApi().find(previous);
             if (def == null) {
                 player.closeInventory();
                 return;
@@ -443,7 +443,7 @@ public class ActionFactory {
         ScriptAction(String script) { this.script = script; }
         @Override
         public void execute(SmartMenus plugin, Player player, Map<String, String> vars) {
-            plugin.getScriptEngine().evalAction(script, player);
+            plugin.getScriptingApi().evalAction(script, player);
         }
     }
 
