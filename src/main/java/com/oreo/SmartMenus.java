@@ -1,6 +1,9 @@
 package com.oreo;
 
 import com.oreo.bedrock.BedrockManager;
+import com.oreo.bedrock.PaperDialogSender;
+import com.oreo.modulith.dialogs.api.DialogParameters;
+import com.oreo.modulith.dialogs.lifecycle.DialogsModule;
 import com.oreo.modulith.animations.api.AnimationParameters;
 import com.oreo.modulith.animations.lifecycle.AnimationsModule;
 import com.oreo.modulith.pagination.api.PaginationParameters;
@@ -96,6 +99,8 @@ public class SmartMenus extends JavaPlugin implements Listener {
                 .functor(IntegrationsModule.class, new IntegrationsModule.Parameters(this, provider -> itemProvider = provider),
                         (parameters, context) -> new IntegrationsModule(parameters))
                 .functor(PacketEventsModule.class, this, (plugin, context) -> new PacketEventsModule(plugin))
+                .functor(DialogsModule.class, new DialogParameters(PaperDialogSender::bindNativeSessions),
+                        (parameters, context) -> new DialogsModule(parameters))
                 .functor(InventoryModule.class, new InventoryParameters(this, manager -> inventoryManager = manager,
                                 patterns -> patternRegistry = patterns, registry -> guiRegistry = registry,
                                 levels -> itemLevelManager = levels, engine -> scriptEngine = engine),
