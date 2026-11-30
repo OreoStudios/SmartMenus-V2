@@ -2,7 +2,6 @@ package com.oreo.gui;
 
 import com.oreo.SmartMenus;
 import com.oreo.gui.bottom.DefaultBottomInventoryRenderer;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -20,32 +19,22 @@ public final class BottomInventoryService {
     private final Map<UUID, BottomSession> sessions = new ConcurrentHashMap<>();
 
     public static void init(SmartMenus plugin) {
-        INSTANCE = new BottomInventoryService(plugin);
+        init(plugin, com.oreo.gui.bottom.PacketRendererDiscovery.discover(plugin));
+    }
+
+    public static void init(SmartMenus plugin, BottomInventoryRenderer packetRenderer) {
+        INSTANCE = new BottomInventoryService(plugin, packetRenderer);
     }
 
     public static BottomInventoryService getInstance() {
         return INSTANCE;
     }
 
-    private BottomInventoryService(SmartMenus plugin) {
+    private BottomInventoryService(SmartMenus plugin, BottomInventoryRenderer packetRenderer) {
         this.plugin = plugin;
         this.defaultRenderer = new DefaultBottomInventoryRenderer();
 
-        BottomInventoryRenderer pe = null;
-        if (Bukkit.getPluginManager().getPlugin("packetevents") != null) {
-            try {
-                pe = (BottomInventoryRenderer) Class
-                        .forName("com.oreo.gui.bottom.PacketEventsBottomInventoryRenderer")
-                        .getDeclaredConstructor()
-                        .newInstance();
-                plugin.getLogger().info("PacketEvents detected — packet inventory rendering available.");
-            } catch (Throwable t) {
-                plugin.getLogger().warning("PacketEvents found but renderer failed to initialize: " + t.getMessage());
-            }
-        } else {
-            plugin.getLogger().info("PacketEvents not detected — packet inventory rendering unavailable.");
-        }
-        this.packetRenderer = pe;
+        this.packetRenderer = packetRenderer;
     }
 
     public boolean isPacketEventsAvailable() {
