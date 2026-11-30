@@ -11,6 +11,10 @@ public final class PaginationModule implements MinecraftModule {
     public PaginationModule(PaginationParameters parameters) { this.parameters = parameters; }
     @Override public void enable(ModuleContext context) {
         PaginationApi service = PaginationFactory.create();
+        DynamicSources sources = DynamicSourceFactory.create();
+        context.lifecycle().onClose(() -> parameters.dynamicBridge().accept(null));
+        context.services().publish(DynamicSources.class, sources);
+        parameters.dynamicBridge().accept(sources);
         context.lifecycle().onClose(service::clear);
         context.lifecycle().onClose(() -> parameters.bridge().accept(null));
         context.services().publish(PaginationApi.class, service);

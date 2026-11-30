@@ -27,23 +27,15 @@ public class ChatInputListener implements Listener {
     public void onChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
 
-        if (!ChatInputManager.isAwaiting(player.getUniqueId())) {
-            return;
-        }
-
-        event.setCancelled(true);
         ChatInputManager.PendingInput pending = ChatInputManager.get(player.getUniqueId());
-
-        if (pending == null) {
-            ChatInputManager.remove(player.getUniqueId());
-            return;
-        }
+        if (pending == null) return;
+        event.setCancelled(true);
 
         String input = event.getMessage().trim();
         String cancelWord = pending.cancelWord() != null ? pending.cancelWord() : "cancel";
 
         if (input.equalsIgnoreCase(cancelWord)) {
-            ChatInputManager.remove(player.getUniqueId());
+            if (!ChatInputManager.consume(player.getUniqueId(), pending)) return;
             player.sendMessage(ColorUtil.color("&cInput cancelled."));
             return;
         }
@@ -72,7 +64,7 @@ public class ChatInputListener implements Listener {
         }
 
         final String finalInput = input;
-        ChatInputManager.remove(player.getUniqueId());
+        if (!ChatInputManager.consume(player.getUniqueId(), pending)) return;
 
         SmartScheduler.runTaskForPlayer(plugin, player, () -> {
             Map<String, String> vars = new HashMap<>(pending.baseVars() != null ? pending.baseVars() : Map.of());

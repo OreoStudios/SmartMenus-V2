@@ -2,6 +2,11 @@ package com.oreo.modulith.inventory.lifecycle;
 
 import com.oreo.gui.BottomInventoryService;
 import com.oreo.gui.GuiInventoryProvider;
+import com.oreo.gui.NavigationManager;
+import com.oreo.gui.ArgManager;
+import com.oreo.gui.ChatInputManager;
+import com.oreo.modulith.inventory.api.MenuSessionApi;
+import com.oreo.modulith.inventory.api.MenuSessionFactory;
 import com.oreo.modulith.core.api.CoreConfigurationApi;
 import com.oreo.modulith.inventory.api.InventoryApi;
 import com.oreo.modulith.inventory.api.InventoryParameters;
@@ -29,6 +34,17 @@ public final class InventoryModule implements MinecraftModule {
     }
 
     @Override public void enable(ModuleContext context) {
+        MenuSessionApi sessions = MenuSessionFactory.create();
+        context.lifecycle().onClose(() -> {
+            sessions.clear();
+            NavigationManager.bind(null);
+            ArgManager.bind(null);
+            ChatInputManager.bind(null);
+        });
+        context.services().publish(MenuSessionApi.class, sessions);
+        NavigationManager.bind(sessions.navigation());
+        ArgManager.bind(sessions.arguments());
+        ChatInputManager.bind(sessions.chatInputs());
         context.lifecycle().onClose(() -> InventoryResources.stop(parameters));
         parameters.scripting().accept(SmartMenusScriptEngine.fromModule(scripting));
         BottomInventoryService.init(parameters.plugin(), packets.renderer().orElse(null));

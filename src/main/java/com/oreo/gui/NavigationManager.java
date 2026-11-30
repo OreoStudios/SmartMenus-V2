@@ -1,49 +1,19 @@
 package com.oreo.gui;
 
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import com.oreo.modulith.inventory.api.MenuSessionApi.Navigation;
+import com.oreo.modulith.inventory.api.MenuSessionFactory;
+import java.util.UUID;
 
+/** Public compatibility facade for runtime-owned navigation state. */
 public final class NavigationManager {
-
-    private static final Map<UUID, Deque<String>> history = new ConcurrentHashMap<>();
-
+    private static volatile Navigation service = MenuSessionFactory.create().navigation();
     private NavigationManager() {}
-
-    public static void push(UUID playerId, String guiId) {
-        history.computeIfAbsent(playerId, k -> new ArrayDeque<>()).push(guiId);
-    }
-
-    public static String pop(UUID playerId) {
-        Deque<String> stack = history.get(playerId);
-        if (stack == null || stack.isEmpty()) return null;
-        return stack.pop();
-    }
-
-    /** The oldest GUI in the player's history (bottom of the stack), or {@code null} if none. */
-    public static String peekFirst(UUID playerId) {
-        Deque<String> stack = history.get(playerId);
-        if (stack == null || stack.isEmpty()) return null;
-        return stack.peekLast();
-    }
-
-    /** The GUI the player is currently on (top of the stack), or {@code null} if none. */
-    public static String peekCurrent(UUID playerId) {
-        Deque<String> stack = history.get(playerId);
-        if (stack == null || stack.isEmpty()) return null;
-        return stack.peek();
-    }
-
-    public static void clearAll(UUID playerId) {
-        history.remove(playerId);
-    }
-
-    public static boolean hasHistory(UUID playerId) {
-        Deque<String> stack = history.get(playerId);
-        return stack != null && !stack.isEmpty();
-    }
-
-    public static int size(UUID playerId) {
-        Deque<String> stack = history.get(playerId);
-        return stack == null ? 0 : stack.size();
-    }
+    public static void bind(Navigation replacement) { service = replacement == null ? MenuSessionFactory.create().navigation() : replacement; }
+    public static void push(UUID playerId, String guiId) { service.push(playerId, guiId); }
+    public static String pop(UUID playerId) { return service.pop(playerId); }
+    public static String peekFirst(UUID playerId) { return service.peekFirst(playerId); }
+    public static String peekCurrent(UUID playerId) { return service.peekCurrent(playerId); }
+    public static void clearAll(UUID playerId) { service.clear(playerId); }
+    public static boolean hasHistory(UUID playerId) { return service.size(playerId) > 0; }
+    public static int size(UUID playerId) { return service.size(playerId); }
 }

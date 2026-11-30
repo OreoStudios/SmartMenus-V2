@@ -1,14 +1,14 @@
 package com.oreo.gui;
 
 import com.oreo.action.Action;
-
+import com.oreo.modulith.inventory.api.MenuSessionApi.ChatInputs;
+import com.oreo.modulith.inventory.api.MenuSessionFactory;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
+/** Public compatibility facade for runtime-owned chat prompts. */
 public final class ChatInputManager {
-
     public record PendingInput(
             String guiId,
             String promptMessage,
@@ -18,23 +18,13 @@ public final class ChatInputManager {
             Map<String, String> baseVars
     ) {}
 
-    private static final Map<UUID, PendingInput> pending = new ConcurrentHashMap<>();
 
+    private static volatile ChatInputs service = MenuSessionFactory.create().chatInputs();
     private ChatInputManager() {}
-
-    public static void await(UUID id, PendingInput input) {
-        pending.put(id, input);
-    }
-
-    public static PendingInput get(UUID id) {
-        return pending.get(id);
-    }
-
-    public static void remove(UUID id) {
-        pending.remove(id);
-    }
-
-    public static boolean isAwaiting(UUID id) {
-        return pending.containsKey(id);
-    }
+    public static void bind(ChatInputs replacement) { service = replacement == null ? MenuSessionFactory.create().chatInputs() : replacement; }
+    public static void await(UUID id, PendingInput input) { service.await(id, input); }
+    public static PendingInput get(UUID id) { return service.get(id); }
+    public static void remove(UUID id) { service.remove(id); }
+    public static boolean consume(UUID id, PendingInput expected) { return service.consume(id, expected); }
+    public static boolean isAwaiting(UUID id) { return service.get(id) != null; }
 }

@@ -43,6 +43,7 @@ import com.oreo.items.ItemLevelManager;
 import com.oreo.gui.GuiInventoryProvider;
 import com.oreo.gui.GuiRegistry;
 import com.oreo.gui.PageManager;
+import com.oreo.gui.DynamicSourceProvider;
 import com.oreo.gui.PatternRegistry;
 import com.oreo.items.DefaultItemProvider;
 import com.oreo.items.ItemProvider;
@@ -93,7 +94,7 @@ public class SmartMenus extends JavaPlugin {
                         (parameters, context) -> new BedrockModule(parameters))
                 .functor(AnimationsModule.class, new AnimationParameters(GuiInventoryProvider::bindAnimationSessions),
                         (parameters, context) -> new AnimationsModule(parameters))
-                .functor(PaginationModule.class, new PaginationParameters(PageManager::bind),
+                .functor(PaginationModule.class, new PaginationParameters(PageManager::bind, DynamicSourceProvider::bind),
                         (parameters, context) -> new PaginationModule(parameters))
                 .functor(ActionsModule.class, new ActionParameters(this),
                         (parameters, context) -> new ActionsModule(parameters))

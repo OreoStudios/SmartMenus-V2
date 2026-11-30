@@ -23,6 +23,7 @@ final class InventoryShutdown {
                 NavigationManager.clearAll(id);
                 PageManager.clearPlayer(id);
                 ArgManager.clear(id);
+                ChatInputManager.remove(id);
                 com.oreo.bedrock.PaperDialogSender.invalidateNative(id);
             }
         }

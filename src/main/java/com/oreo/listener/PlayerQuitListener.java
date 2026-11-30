@@ -1,6 +1,7 @@
 package com.oreo.listener;
 
 import com.oreo.gui.ArgManager;
+import com.oreo.gui.ChatInputManager;
 import com.oreo.gui.BottomInventoryService;
 import com.oreo.gui.GuiInventoryProvider;
 import com.oreo.gui.NavigationManager;
@@ -21,6 +22,7 @@ public class PlayerQuitListener implements Listener {
         NavigationManager.clearAll(id);
         PageManager.clearPlayer(id);
         ArgManager.clear(id);
+        ChatInputManager.remove(id);
         com.oreo.bedrock.PaperDialogSender.invalidateNative(id);
 
         if (BottomInventoryService.getInstance().isActive(id)) {
