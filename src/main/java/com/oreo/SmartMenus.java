@@ -2,6 +2,8 @@ package com.oreo;
 
 import com.oreo.bedrock.BedrockManager;
 import com.oreo.modulith.editor.EditorModule;
+import com.oreo.modulith.core.CoreModule;
+import com.oreo.modulith.storage.StorageModule;
 import com.oreo.modulith.bedrock.BedrockModule;
 import com.oreo.modulith.converters.ConvertersModule;
 import com.oreo.modulith.legacy.lifecycle.LegacyMenusModule;
@@ -77,6 +79,9 @@ public class SmartMenus extends JavaPlugin implements Listener {
         modulith = PaperModulith.builder(this)
                 .functor(ScriptingModule.class, ScriptingParameters.defaults(this),
                         (parameters, context) -> new ScriptingModule(parameters))
+                .functor(CoreModule.class, (Runnable) this::prepareConfiguration, (action, context) -> new CoreModule(action))
+                .functor(StorageModule.class, new StorageModule.Parameters(this, manager -> cooldownManager = manager),
+                        (parameters, context) -> new StorageModule(parameters))
                 .functor(ConvertersModule.class, this, (plugin, context) -> new ConvertersModule(plugin))
                 .functor(EditorModule.class, new EditorModule.Parameters(this, manager -> editorManager = manager),
                         (parameters, context) -> new EditorModule(parameters))
@@ -86,6 +91,18 @@ public class SmartMenus extends JavaPlugin implements Listener {
                         (parameters, context) -> new LegacyMenusModule(
                                 parameters, context.services().require(ScriptingApi.class)))
                 .start();
+    }
+
+    private void prepareConfiguration() {
+        saveDefaultConfig();
+        reloadConfig();
+
+        saveResource("lang.yml", false);
+
+        if (getConfig().getBoolean("regenerate-default-guis", true)) {
+            saveDefaultGuiFiles();
+        }
+
     }
 
     private void enableLegacy(SmartMenusScriptEngine engine) {
@@ -107,18 +124,7 @@ public class SmartMenus extends JavaPlugin implements Listener {
         SmartMenusAPI.init(this);
         GuiInventoryProvider.initKeys(this);
 
-        saveDefaultConfig();
-        reloadConfig();
-
-        saveResource("lang.yml", false);
-
-        if (getConfig().getBoolean("regenerate-default-guis", true)) {
-            saveDefaultGuiFiles();
-        }
-
         messageManager = new MessageManager(this);
-
-        cooldownManager = new com.oreo.util.CooldownManager(this);
 
         scriptEngine = engine;
 
@@ -247,10 +253,6 @@ public class SmartMenus extends JavaPlugin implements Listener {
 
     private void disableLegacy() {
 
-        if (cooldownManager != null) {
-            cooldownManager.save();
-        }
-
         for (Player p : Bukkit.getOnlinePlayers()) {
             UUID id = p.getUniqueId();
             GuiInventoryProvider.clearPlayerCache(id);
@@ -274,7 +276,6 @@ public class SmartMenus extends JavaPlugin implements Listener {
         scriptEngine = null;
         bedrockManager = null;
         itemLevelManager = null;
-        cooldownManager = null;
         registeredCommands.clear();
         getLogger().info("Smart Menus disabled");
     }
