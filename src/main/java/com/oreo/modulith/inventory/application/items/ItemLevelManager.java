@@ -17,7 +17,7 @@ import org.bukkit.persistence.PersistentDataType;
 import java.io.File;
 import java.util.*;
 
-public class ItemLevelManager {
+public class ItemLevelManager implements com.oreo.modulith.inventory.api.ItemLevelApi {
 
     public static final String KEY_ID    = "item_upgrade_id";
     public static final String KEY_LEVEL = "item_upgrade_level";

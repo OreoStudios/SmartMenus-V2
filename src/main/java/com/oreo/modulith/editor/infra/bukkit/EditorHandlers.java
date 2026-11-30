@@ -28,7 +28,7 @@ public class EditorHandlers {
             EditorScreens.openGuiList(plugin, player, session); return;
         }
         if (slot == 53) {
-            List<String> ids = new ArrayList<>(plugin.getGuiRegistry().getGuiIds());
+            List<String> ids = new ArrayList<>(plugin.getInventoryApi().ids());
             int totalPages = Math.max(1, (int) Math.ceil(ids.size() / 45.0));
             if (session.getListPage() < totalPages - 1) {
                 session.setListPage(session.getListPage() + 1);
@@ -38,7 +38,7 @@ public class EditorHandlers {
         }
 
         if (slot >= 0 && slot < 45) {
-            List<String> sorted = new ArrayList<>(plugin.getGuiRegistry().getGuiIds());
+            List<String> sorted = new ArrayList<>(plugin.getInventoryApi().ids());
             sorted.sort(String::compareToIgnoreCase);
             int idx = session.getListPage() * 45 + slot;
             if (idx >= sorted.size()) return;
@@ -52,7 +52,7 @@ public class EditorHandlers {
                 return;
             }
 
-            java.io.File file = plugin.getGuiRegistry().getGuiFile(guiId);
+            java.io.File file = plugin.getInventoryApi().sourceFile(guiId);
             if (file == null) {
                 player.sendMessage(ColorUtil.color("&cCannot find file for GUI: " + guiId));
                 return;

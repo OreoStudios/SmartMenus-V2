@@ -18,6 +18,8 @@ public final class StorageModule implements MinecraftModule {
         context.lifecycle().onClose(service::shutdown);
         context.lifecycle().onClose(() -> parameters.bridge().accept(null));
         context.services().publish(CooldownStorageApi.class, service);
-        parameters.bridge().accept(new CooldownManager(parameters.plugin(), service));
+        var gate = new CooldownManager(parameters.plugin(), service);
+        context.services().publish(com.oreo.modulith.storage.api.CooldownGate.class, gate);
+        parameters.bridge().accept(gate);
     }
 }

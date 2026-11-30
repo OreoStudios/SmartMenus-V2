@@ -15,7 +15,7 @@ import java.time.Duration;
 import java.util.Locale;
 import java.util.UUID;
 
-public class CooldownManager {
+public class CooldownManager implements com.oreo.modulith.storage.api.CooldownGate {
 
     private final SmartMenus plugin;
     private final CooldownProvider provider;

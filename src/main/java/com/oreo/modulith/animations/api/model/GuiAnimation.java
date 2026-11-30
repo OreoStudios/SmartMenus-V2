@@ -108,8 +108,8 @@ public final class GuiAnimation {
     }
 
     /** @return a per-frame duration array; entries {@code <= 0} mean "use {@link #getInterval()}" */
-    int[] frameDurations() {
-        return frameDurations;
+    public int[] frameDurations() {
+        return frameDurations.clone();
     }
 
     public boolean isEmpty() {

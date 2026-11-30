@@ -31,6 +31,6 @@ public class EditorSubCommand extends SubCommand {
             msg(sender, "&cThe editor can only be used by players.");
             return;
         }
-        plugin.getEditorManager().openEditor(player);
+        plugin.getEditorApi().openEditor(player);
     }
 }

@@ -56,9 +56,9 @@ public class ItemLevelSubCommand extends SubCommand {
 
     private void executeList(CommandSender sender) {
         msg(sender, "&e&lRegistered Item Upgrades:");
-        for (String id : plugin.getItemLevelManager().getItemIds()) {
-            int min = plugin.getItemLevelManager().getMinLevel(id);
-            int max = plugin.getItemLevelManager().getMaxLevel(id);
+        for (String id : plugin.getItemLevelApi().getItemIds()) {
+            int min = plugin.getItemLevelApi().getMinLevel(id);
+            int max = plugin.getItemLevelApi().getMaxLevel(id);
             msg(sender, "  &f" + id + " &8— levels &f" + min + "&8-&f" + max);
         }
     }
@@ -79,13 +79,13 @@ public class ItemLevelSubCommand extends SubCommand {
         }
 
         ItemStack held = target.getInventory().getItemInMainHand();
-        String heldId = plugin.getItemLevelManager().getItemId(held);
+        String heldId = plugin.getItemLevelApi().getItemId(held);
         if (heldId == null) {
             msg(sender, "&cThis item is not a SmartMenus leveled item.");
             return;
         }
-        int heldLevel = plugin.getItemLevelManager().getItemLevel(held);
-        int heldMax = plugin.getItemLevelManager().getMaxLevel(heldId);
+        int heldLevel = plugin.getItemLevelApi().getItemLevel(held);
+        int heldMax = plugin.getItemLevelApi().getMaxLevel(heldId);
         msg(sender, "&e&lItem Level Info &8[" + target.getName() + "]");
         msg(sender, "  &7Item ID: &f" + heldId);
         msg(sender, "  &7Level:   &f" + heldLevel + " &8/ &f" + heldMax);
@@ -109,21 +109,21 @@ public class ItemLevelSubCommand extends SubCommand {
             msg(sender, "&cLevel must be a number.");
             return;
         }
-        int max = plugin.getItemLevelManager().getMaxLevel(itemId);
+        int max = plugin.getItemLevelApi().getMaxLevel(itemId);
 
         if (subop.equals("give")) {
-            boolean ok = plugin.getItemLevelManager().give(target, itemId, level);
+            boolean ok = plugin.getItemLevelApi().give(target, itemId, level);
             if (!ok) {
                 msg(sender, "&cUnknown item id '" + itemId + "' or level " + level + ".");
                 return;
             }
             msg(sender, "&a✔ Gave &f" + target.getName() + " &a→ &f" + itemId + " &8[Level " + level + "/" + max + "]");
         } else {
-            if (plugin.getItemLevelManager().getItem(itemId, level) == null) {
+            if (plugin.getItemLevelApi().getItem(itemId, level) == null) {
                 msg(sender, "&cUnknown item id '" + itemId + "' or level " + level + ".");
                 return;
             }
-            boolean replaced = plugin.getItemLevelManager().set(target, itemId, level);
+            boolean replaced = plugin.getItemLevelApi().set(target, itemId, level);
             String action = replaced ? "Upgraded" : "Gave (not found in inventory)";
             msg(sender, "&a✔ " + action + ": &f" + target.getName() + " &a→ &f" + itemId + " &8[Level " + level + "/" + max + "]");
         }
@@ -142,13 +142,13 @@ public class ItemLevelSubCommand extends SubCommand {
         }
 
         if (args.length == 4 && (subop.equals("give") || subop.equals("set"))) {
-            return filter(new ArrayList<>(plugin.getItemLevelManager().getItemIds()), args[3]);
+            return filter(new ArrayList<>(plugin.getItemLevelApi().getItemIds()), args[3]);
         }
 
         if (args.length == 5 && (subop.equals("give") || subop.equals("set"))) {
             String itemId = args[3];
             List<String> levels = new ArrayList<>();
-            for (int lvl : plugin.getItemLevelManager().getLevels(itemId)) {
+            for (int lvl : plugin.getItemLevelApi().getLevels(itemId)) {
                 levels.add(String.valueOf(lvl));
             }
             return filter(levels, args[4]);

@@ -67,7 +67,7 @@ public class EditorScreens {
         Inventory inv = Bukkit.createInventory(null, 54,
                 ColorUtil.color("&8[SmartMenus Editor] &fGUI List"));
 
-        Set<String> guiIds = plugin.getGuiRegistry().getGuiIds();
+        Set<String> guiIds = plugin.getInventoryApi().ids();
         List<String> sorted = new ArrayList<>(guiIds);
         sorted.sort(String::compareToIgnoreCase);
 
@@ -82,7 +82,7 @@ public class EditorScreens {
 
         for (int i = start; i < end; i++) {
             String guiId = sorted.get(i);
-            var def = plugin.getGuiRegistry().getGui(guiId);
+            var def = plugin.getInventoryApi().find(guiId);
             int itemCount = def != null ? def.getItems().size() : 0;
             String title = def != null ? def.getTitle() : guiId;
             int rows = def != null ? def.getRows() : 1;

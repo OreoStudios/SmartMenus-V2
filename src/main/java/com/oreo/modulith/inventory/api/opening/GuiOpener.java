@@ -5,7 +5,7 @@ import com.oreo.modulith.inventory.api.model.GuiDefinition;
 import com.oreo.modulith.inventory.api.model.MenuContext;
 
 import com.oreo.SmartMenus;
-import com.oreo.modulith.bedrock.application.forms.BedrockManager;
+import com.oreo.modulith.bedrock.api.BedrockApi;
 import com.oreo.modulith.actions.api.conditions.Condition;
 import org.bukkit.entity.Player;
 
@@ -58,8 +58,8 @@ public final class GuiOpener {
             }
         }
 
-        if ((options.checkCooldown() || def.getNativeDialog() != null) && plugin.getCooldownManager() != null
-                && !plugin.getCooldownManager().tryUse(player, def.getOpenCooldown())) {
+        if ((options.checkCooldown() || def.getNativeDialog() != null) && plugin.getCooldownGate() != null
+                && !plugin.getCooldownGate().tryUse(player, def.getOpenCooldown())) {
             return false;
         }
 
@@ -79,7 +79,7 @@ public final class GuiOpener {
             }
         }
 
-        BedrockManager bm = plugin.getBedrockManager();
+        BedrockApi bm = plugin.getBedrockApi();
         if (bm != null) {
             if (bm.openForBedrock(player, def)) return true;
             if (options.allowBedrockAutoConvert() && bm.autoConvertForBedrock(player, def)) return true;

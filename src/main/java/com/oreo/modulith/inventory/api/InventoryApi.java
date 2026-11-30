@@ -10,6 +10,7 @@ import java.util.Set;
 public interface InventoryApi {
     GuiDefinition find(String id);
     Set<String> ids();
+    java.io.File sourceFile(String id);
     boolean open(Player viewer, GuiDefinition menu, GuiOpener.OpenOptions options, Player target);
     void reload();
 }

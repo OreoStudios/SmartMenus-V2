@@ -116,7 +116,7 @@ public final class PaperDialogSender {
                         }
                         com.oreo.modulith.core.api.util.SmartScheduler.runTaskForPlayer(plugin, p, () -> {
                             if (!sessions.complete(p.getUniqueId(), session) || !p.isOnline()
-                                    || plugin.getGuiRegistry() == null || plugin.getGuiRegistry().getGui(definition.getId()) != definition
+                                    || plugin.getInventoryApi() == null || plugin.getInventoryApi().find(definition.getId()) != definition
                                     || !definition.getId().equals(com.oreo.modulith.inventory.api.sessions.NavigationManager.peekCurrent(p.getUniqueId()))) return;
                             try {
                                 for (var requirement : definition.getOpenRequirements()) {

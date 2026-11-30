@@ -61,22 +61,22 @@ public final class SmartMenusAPI {
 
     private GuiDefinition findGui(String guiId) {
         var menus = plugin.getInventoryApi();
-        return menus != null ? menus.find(guiId) : plugin.getGuiRegistry().getGui(guiId);
+        return menus != null ? menus.find(guiId) : null;
     }
 
     public boolean openGui(Player player, String guiId) {
         GuiDefinition def = findGui(guiId);
         if (def == null) return false;
-        return com.oreo.modulith.inventory.api.opening.GuiOpener.open(plugin, player, def,
-                com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions.unchecked());
+        return plugin.getInventoryApi().open(player, def,
+                com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions.unchecked(), null);
     }
 
     public boolean openGui(Player player, String guiId, Map<String, String> args) {
         GuiDefinition def = findGui(guiId);
         if (def == null) return false;
         com.oreo.modulith.inventory.api.sessions.ArgManager.store(player.getUniqueId(), args);
-        return com.oreo.modulith.inventory.api.opening.GuiOpener.open(plugin, player, def,
-                com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions.unchecked());
+        return plugin.getInventoryApi().open(player, def,
+                com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions.unchecked(), null);
     }
 
     /**
@@ -91,7 +91,7 @@ public final class SmartMenusAPI {
     public boolean openGuiFor(Player viewer, String guiId, Player target) {
         GuiDefinition def = findGui(guiId);
         if (def == null) return false;
-        return com.oreo.modulith.inventory.api.opening.GuiOpener.open(plugin, viewer, def,
+        return plugin.getInventoryApi().open(viewer, def,
                 com.oreo.modulith.inventory.api.opening.GuiOpener.OpenOptions.unchecked(), target);
     }
 
@@ -105,7 +105,7 @@ public final class SmartMenusAPI {
 
     public Set<String> getGuiIds() {
         var menus = plugin.getInventoryApi();
-        return menus != null ? menus.ids() : Collections.unmodifiableSet(plugin.getGuiRegistry().getGuiIds());
+        return menus != null ? menus.ids() : Set.of();
     }
 
     public void reloadGuis() {
@@ -113,11 +113,11 @@ public final class SmartMenusAPI {
     }
 
     public boolean evalConditionScript(String script, Player player) {
-        return plugin.getScriptEngine().evalCondition(script, player);
+        return plugin.getScriptingApi().evalCondition(script, player);
     }
 
     public void evalActionScript(String script, Player player) {
-        plugin.getScriptEngine().evalAction(script, player);
+        plugin.getScriptingApi().evalAction(script, player);
     }
 
     public void registerAction(String type, Function<Map<String, Object>, Action> factory) {

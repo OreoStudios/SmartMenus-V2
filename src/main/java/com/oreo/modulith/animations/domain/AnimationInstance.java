@@ -32,7 +32,7 @@ public final class AnimationInstance {
     private boolean finished;
     private int loopsCompleted;
 
-    AnimationInstance(GuiAnimation animation) {
+    public AnimationInstance(GuiAnimation animation) {
         this.animation = animation;
         this.frameCount = animation.getFrameCount();
         this.frameDurations = animation.frameDurations();

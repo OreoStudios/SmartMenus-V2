@@ -223,6 +223,11 @@ public class SmartMenus extends JavaPlugin {
 
     public ConversionApi getConversionApi() { return conversionApi; }
     public InventoryApi getInventoryApi() { return inventoryApi; }
+    public com.oreo.modulith.storage.api.CooldownGate getCooldownGate() { return cooldownManager; }
+    public com.oreo.modulith.editor.api.EditorApi getEditorApi() { return editorManager; }
+    public com.oreo.modulith.bedrock.api.BedrockApi getBedrockApi() { return bedrockManager; }
+    public com.oreo.modulith.inventory.api.ItemLevelApi getItemLevelApi() { return itemLevelManager; }
+    public ScriptingApi getScriptingApi() { return scriptEngine; }
 
     public InventoryManager getInventoryManager() {
         return inventoryManager;

@@ -8,7 +8,7 @@ import org.bukkit.entity.Player;
 import java.util.Objects;
 
 /** Compatibility facade for existing SmartMenus consumers. */
-public class SmartMenusScriptEngine {
+public class SmartMenusScriptEngine implements ScriptingApi {
     private final ScriptingApi delegate;
 
     public SmartMenusScriptEngine(SmartMenus plugin) {

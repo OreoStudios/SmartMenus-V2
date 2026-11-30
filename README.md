@@ -254,7 +254,7 @@ unchanged — animations are purely additive.
 
 ### For plugin developers (SmartInvs-level)
 
-The animation engine lives in `com.oreo.animation` and operates on SmartInvs'
+The animation engine lives in `com.oreo.modulith.animations` and operates on SmartInvs'
 `InventoryContents`. If you build menus in Java you can drive it directly from your
 `InventoryProvider`:
 

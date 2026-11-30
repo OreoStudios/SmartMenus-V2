@@ -36,6 +36,7 @@ public final class InventoryResources {
         if (config.regenerateDefaultGuis())
             plugin.saveResource("item_upgrades/sword_upgrade.yml", true);
         levels.reload();
+        context.services().publish(com.oreo.modulith.inventory.api.ItemLevelApi.class, levels);
         for (Listener listener : new Listener[] {new PlayerQuitListener(), new PlayerDeathListener(),
                 new ChatInputListener(plugin), new BottomInventoryListener(plugin), new InputSlotListener(plugin), new InventoryCloseListener(plugin)}) {
             context.platform(PaperPlatform.class).registerListener(context, listener);

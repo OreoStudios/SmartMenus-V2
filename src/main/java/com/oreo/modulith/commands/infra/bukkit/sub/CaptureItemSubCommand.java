@@ -58,13 +58,13 @@ public class CaptureItemSubCommand extends SubCommand {
             return;
         }
 
-        GuiDefinition definition = plugin.getGuiRegistry().getGui(guiId);
+        GuiDefinition definition = plugin.getInventoryApi().find(guiId);
         if (definition == null) {
             msg(sender, "&cUnknown GUI: &f" + guiId);
             return;
         }
 
-        File guiFile = plugin.getGuiRegistry().getGuiFile(guiId);
+        File guiFile = plugin.getInventoryApi().sourceFile(guiId);
         if (guiFile == null) {
             msg(sender, "&cCannot find the file for GUI: &f" + guiId);
             return;
@@ -140,7 +140,7 @@ public class CaptureItemSubCommand extends SubCommand {
     @Override
     public List<String> tabComplete(CommandSender sender, String[] args) {
         if (args.length == 2) {
-            return filter(new ArrayList<>(plugin.getGuiRegistry().getGuiIds()), args[1]);
+            return filter(new ArrayList<>(plugin.getInventoryApi().ids()), args[1]);
         }
         if (args.length == 3) {
             List<String> slots = new ArrayList<>();
