@@ -34,6 +34,14 @@ public final class SmartMenusAPI {
         ConditionFactory.setCustomRegistry(instance.customConditions);
     }
 
+    /** Release the custom action/condition registry when its owning module stops. */
+    public static void shutdown(SmartMenus plugin) {
+        if (instance == null || instance.plugin != plugin) return;
+        ActionFactory.setCustomRegistry(null);
+        ConditionFactory.setCustomRegistry(null);
+        instance = null;
+    }
+
     public static SmartMenusAPI get() {
         return instance;
     }
