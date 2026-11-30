@@ -248,7 +248,7 @@ public class SmartMenus extends JavaPlugin implements Listener {
 
     private void disableLegacy() {
         unregisterGuiCommands();
-        org.bukkit.event.HandlerList.unregisterAll(this);
+        org.bukkit.event.HandlerList.unregisterAll((Listener) this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, "BungeeCord");
         registeredCommands.clear();
         oreoHooked = false;
