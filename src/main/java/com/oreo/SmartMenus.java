@@ -1,6 +1,9 @@
 package com.oreo;
 
 import com.oreo.bedrock.BedrockManager;
+import com.oreo.modulith.legacy.LegacyMenusModule;
+import com.oreo.modulith.scripting.ScriptingModule;
+import dev.oreo.modulith.paper.PaperModulith;
 import com.oreo.editor.EditorManager;
 import com.oreo.api.SmartMenusAPI;
 import com.oreo.items.ItemLevelManager;
@@ -48,6 +51,7 @@ import java.util.logging.Level;
 
 public class SmartMenus extends JavaPlugin implements Listener {
 
+    private PaperModulith modulith;
     private InventoryManager inventoryManager;
     private GuiRegistry guiRegistry;
     private ItemProvider itemProvider;
@@ -64,6 +68,14 @@ public class SmartMenus extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
+        modulith = PaperModulith.builder(this)
+                .functor(ScriptingModule.class, this, (plugin, context) -> new ScriptingModule(plugin))
+                .functor(LegacyMenusModule.class, this, (plugin, context) ->
+                        new LegacyMenusModule(plugin::enableLegacy, plugin::disableLegacy))
+                .start();
+    }
+
+    private void enableLegacy(SmartMenusScriptEngine engine) {
         if (!getDataFolder().exists()) {
             getDataFolder().mkdirs();
         }
@@ -97,7 +109,7 @@ public class SmartMenus extends JavaPlugin implements Listener {
 
         cooldownManager = new com.oreo.util.CooldownManager(this);
 
-        scriptEngine = new SmartMenusScriptEngine(this);
+        scriptEngine = engine;
 
         inventoryManager = new InventoryManager(this);
         inventoryManager.init();
@@ -234,6 +246,16 @@ public class SmartMenus extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        if (modulith != null) {
+            try {
+                modulith.close();
+            } finally {
+                modulith = null;
+            }
+        }
+    }
+
+    private void disableLegacy() {
 
         if (cooldownManager != null) {
             cooldownManager.save();
