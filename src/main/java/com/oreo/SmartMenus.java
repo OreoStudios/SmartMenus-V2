@@ -16,7 +16,8 @@ import com.oreo.modulith.inventory.InventoryModule;
 import com.oreo.modulith.inventory.InventoryParameters;
 import com.oreo.modulith.packets.api.PacketRendererApi;
 import com.oreo.modulith.packets.lifecycle.PacketEventsModule;
-import com.oreo.modulith.storage.StorageModule;
+import com.oreo.modulith.storage.lifecycle.StorageModule;
+import com.oreo.modulith.storage.api.StorageParameters;
 import com.oreo.modulith.bedrock.BedrockModule;
 import com.oreo.modulith.converters.ConvertersModule;
 import com.oreo.modulith.converters.api.ConversionApi;
@@ -86,7 +87,7 @@ public class SmartMenus extends JavaPlugin implements Listener {
                 .functor(ScriptingModule.class, ScriptingParameters.defaults(this),
                         (parameters, context) -> new ScriptingModule(parameters))
                 .functor(CoreModule.class, (Runnable) this::prepareConfiguration, (action, context) -> new CoreModule(action))
-                .functor(StorageModule.class, new StorageModule.Parameters(this, manager -> cooldownManager = manager),
+                .functor(StorageModule.class, new StorageParameters(this, manager -> cooldownManager = manager),
                         (parameters, context) -> new StorageModule(parameters))
                 .functor(ConvertersModule.class, new ConvertersModule.Parameters(this, service -> conversionApi = service),
                         (parameters, context) -> new ConvertersModule(parameters))
