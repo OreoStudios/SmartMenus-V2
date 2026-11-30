@@ -7,6 +7,7 @@ import com.oreo.modulith.bedrock.application.forms.BedrockManager;
 import com.oreo.modulith.dialogs.api.model.NativeDialogDefinition;
 
 import com.oreo.SmartMenus;
+import com.oreo.modulith.actions.api.conditions.ConditionFlow;
 import com.oreo.modulith.inventory.api.sessions.ArgManager;
 import com.oreo.modulith.dialogs.api.DialogSessions;
 import com.oreo.modulith.dialogs.api.DialogSessionFactory;
@@ -119,14 +120,11 @@ public final class PaperDialogSender {
                                     || plugin.getInventoryApi() == null || plugin.getInventoryApi().find(definition.getId()) != definition
                                     || !definition.getId().equals(com.oreo.modulith.inventory.api.sessions.NavigationManager.peekCurrent(p.getUniqueId()))) return;
                             try {
-                                for (var requirement : definition.getOpenRequirements()) {
-                                    if (!requirement.check(p)) { p.sendMessage(requirement.getErrorMessage(p)); return; }
-                                }
-                                for (var condition : button.getConditions()) {
-                                    if (!condition.check(p)) { p.sendMessage(condition.getErrorMessage(p)); return; }
-                                }
-                                ArgManager.store(p.getUniqueId(), values);
-                                BedrockManager.executeActions(p, button.getActions(), plugin);
+                                ConditionFlow.check(plugin, p, definition.getOpenRequirements(), () ->
+                                    ConditionFlow.purchase(plugin, p, button.getConditions(), () -> {
+                                        ArgManager.store(p.getUniqueId(), values);
+                                        BedrockManager.executeActions(p, button.getActions(), plugin);
+                                    }));
                             } catch (RuntimeException e) {
                                 plugin.getLogger().warning("Native dialog action failed: " + e.getMessage());
                             }
@@ -294,11 +292,8 @@ public final class PaperDialogSender {
             ActionButton ab = ActionButton.builder(label)
                     .action(DialogAction.customClick(
                             (response, audience) -> onAudiencePlayer(audience, p -> {
-                                if (!BedrockManager.checkConditions(p, btn.getConditions())) {
-                                    BedrockManager.sendDenyMessage(p, btn.getConditions());
-                                    return;
-                                }
-                                BedrockManager.executeActions(p, btn.getActions(), plugin);
+                                ConditionFlow.purchase(plugin, p, btn.getConditions(), () ->
+                                        BedrockManager.executeActions(p, btn.getActions(), plugin));
                             }),
                             CALLBACK_OPTIONS))
                     .build();

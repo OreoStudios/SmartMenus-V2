@@ -72,6 +72,35 @@ public class CompositeCondition implements Condition {
         }
     }
 
+    @Override public boolean requiresAsync() {
+        return conditions.stream().anyMatch(Condition::requiresAsync);
+    }
+
+    private java.util.concurrent.CompletableFuture<List<Condition>> passing(Player player, java.util.concurrent.Executor executor) {
+        var chain = java.util.concurrent.CompletableFuture.completedFuture(new ArrayList<Condition>());
+        for (Condition condition : conditions) {
+            chain = chain.thenComposeAsync(passed -> {
+                if (isOr && passed.size() >= minimum) return java.util.concurrent.CompletableFuture.completedFuture(passed);
+                return condition.checkAsync(player, executor).thenApply(ok -> {
+                    if (Boolean.TRUE.equals(ok)) passed.add(condition);
+                    return passed;
+                });
+            }, executor);
+        }
+        return chain.thenApply(passed -> passed);
+    }
+
+    @Override public java.util.concurrent.CompletableFuture<Boolean> checkAsync(Player player, java.util.concurrent.Executor executor) {
+        return passing(player, executor).thenApply(passed -> passed.size() >= (isOr ? minimum : conditions.size()));
+    }
+
+    @Override public java.util.concurrent.CompletableFuture<Boolean> takeAsync(Player player, java.util.concurrent.Executor executor) {
+        return passing(player, executor).thenComposeAsync(passed -> {
+            if (passed.size() < (isOr ? minimum : conditions.size())) return java.util.concurrent.CompletableFuture.completedFuture(false);
+            return com.oreo.modulith.actions.api.conditions.ConditionFlow.takeAll(player, passed, executor);
+        }, executor);
+    }
+
     @Override
     public ConditionType getType() {
         return null;

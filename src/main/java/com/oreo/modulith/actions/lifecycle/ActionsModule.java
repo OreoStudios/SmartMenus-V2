@@ -14,6 +14,7 @@ public final class ActionsModule implements MinecraftModule {
     public ActionsModule(ActionParameters parameters) { this.parameters = parameters; }
     @Override public void enable(ModuleContext context) {
         var registry = ActionRegistryFactory.create();
+        context.lifecycle().onClose(com.oreo.modulith.actions.api.conditions.ConditionFlow::clear);
         context.lifecycle().onClose(registry::clear);
         context.lifecycle().onClose(() -> SmartMenusAPI.shutdown(parameters.plugin()));
         context.services().publish(ActionRegistryApi.class, registry);
